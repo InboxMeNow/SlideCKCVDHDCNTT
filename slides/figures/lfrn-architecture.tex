@@ -1,0 +1,195 @@
+\documentclass[border=6pt]{standalone}
+
+% --- packages ---
+\usepackage{tikz}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usetikzlibrary{positioning, arrows.meta, fit, backgrounds, decorations.pathreplacing}
+
+% Match beamerthemeUET.sty for standalone builds.
+\definecolor{uetnavy}{HTML}{143656}
+\definecolor{uetnavydeep}{HTML}{0E2740}
+\definecolor{uetnavysoft}{HTML}{345778}
+\definecolor{uetink}{HTML}{1F252C}
+\definecolor{uetmuted}{HTML}{5C6672}
+\definecolor{uetrule}{HTML}{CFD6DE}
+\definecolor{uetpanel}{HTML}{F5F7F9}
+\definecolor{uetaccentbg}{HTML}{ECF1F7}
+
+\begin{document}%
+% ==== parameters (edit these) ============================================
+\def\halfSpan{3.00}%       % half horizontal distance between encoder & decoder axes (cm)
+\def\ioX{5.80}%            % horizontal offset of input/output LL thumbnails (cm)
+\def\imgH{1.06}%           % height of input/output LL thumbnails (cm)
+\def\convY{-0.88}%         % y-position of Conv 3x3 blocks (cm)
+\def\convW{2.15}%          % width of Conv 3x3 blocks (cm)
+\def\convH{0.42}%          % height of Conv 3x3 blocks (cm)
+\def\stageStartY{-1.68}%   % y-position of scale-1 LFSSBlock (cm)
+\def\stagePitch{0.92}%     % vertical pitch between multi-scale stages (cm)
+\def\blockW{2.45}%         % width of LFSSBlock nodes (cm)
+\def\blockH{0.44}%         % height of LFSSBlock nodes (cm)
+\def\bneckGap{1.10}%       % vertical drop from last stage to bottleneck centre (cm)
+\def\bneckW{3.75}%         % width of bottleneck LFSSBlock (cm)
+\def\bneckH{0.46}%         % height of bottleneck LFSSBlock (cm)
+\def\sumSize{0.46}%        % diameter of residual addition node (cm)
+% labels
+\def\inputlabel{Input $L$}%
+\def\inputdim{$3{\times}\frac{H}{2}{\times}\frac{W}{2}$}%
+\def\outputlabel{Restored $\widehat{L}$}%
+\def\outputdim{$\widehat{L} = L + \Delta L$}%
+\def\reslabel{Low-frequency residual skip ($+L$)}%
+\def\convlabel{Conv $3{\times}3$}%
+\def\mambalabel{LFSSBlock}%
+\def\bnecklabel{Bottleneck (4$\times$ LFSSBlock)}%
+\def\enclabel{Encoder}%
+\def\declabel{Decoder}%
+% Encoder count / decoder count / skip shape, from finest to coarsest.
+% LightWaveDehaze Sec. 3.3 and WDMamba Fig. 4 / Sec. IV-A specify 19 blocks in all.
+\def\stageconfig{%
+  1/1/{C \times \frac{H}{2} \times \frac{W}{2}},%
+  1/2/{2C \times \frac{H}{4} \times \frac{W}{4}},%
+  2/2/{4C \times \frac{H}{8} \times \frac{W}{8}},%
+  2/4/{8C \times \frac{H}{16} \times \frac{W}{16}}%
+}%
+% resolve thumbnail directory for both standalone (slides/figures/) and deck (slides/) builds
+\IfFileExists{assets/subband-ll.png}{\def\assetdir{assets}}{\def\assetdir{../assets}}%
+% =========================================================================
+\begin{tikzpicture}[
+    x=1cm, y=1cm,
+    >={Stealth[length=1.75mm, width=1.22mm]},
+    font=\sffamily,
+    % --- block styles ---
+    convblk/.style={
+      draw=uetmuted, fill=white, line width=0.82pt,
+      align=center, text=uetink,
+      minimum width=\convW cm, minimum height=\convH cm,
+      inner xsep=6pt, inner ysep=2.5pt,
+      font=\sffamily\footnotesize\bfseries,
+    },
+    encblk/.style={
+      draw=uetnavysoft, fill=uetaccentbg, line width=0.86pt,
+      align=center, text=uetnavydeep,
+      minimum width=\blockW cm, minimum height=\blockH cm,
+      inner xsep=7pt, inner ysep=2.5pt,
+      font=\sffamily\footnotesize\bfseries,
+    },
+    decblk/.style={
+      draw=uetmuted, fill=uetpanel, line width=0.86pt,
+      align=center, text=uetink,
+      minimum width=\blockW cm, minimum height=\blockH cm,
+      inner xsep=7pt, inner ysep=2.5pt,
+      font=\sffamily\footnotesize\bfseries,
+    },
+    bneckblk/.style={
+      draw=uetnavy, fill=uetnavy, line width=0.92pt,
+      align=center, text=white,
+      minimum width=\bneckW cm, minimum height=\bneckH cm,
+      inner xsep=8pt, inner ysep=2.5pt,
+      font=\sffamily\footnotesize\bfseries,
+    },
+    addop/.style={
+      circle, draw=uetmuted, fill=white, line width=0.88pt,
+      minimum size=\sumSize cm, inner sep=0pt,
+      font=\sffamily\small\bfseries, text=uetink,
+    },
+    merge/.style={
+      draw=uetnavysoft, fill=uetaccentbg, line width=0.82pt,
+      minimum size=0.16cm, inner sep=0pt,
+    },
+    imgbox/.style={
+      draw=uetrule, line width=0.60pt, inner sep=0pt, outer sep=0pt,
+    },
+    % --- connector styles ---
+    flow/.style={draw=uetmuted, line width=0.88pt, ->},
+    mergestep/.style={flow, >={Stealth[length=1.05mm, width=0.82mm]}},
+    skip/.style={draw=uetnavysoft, line width=0.82pt, ->},
+    reskip/.style={draw=uetmuted, line width=0.86pt, ->},
+    % --- annotation styles ---
+    iotitle/.style={font=\sffamily\footnotesize\bfseries, text=uetink, inner sep=1pt},
+    iosub/.style={font=\sffamily\scriptsize, text=uetink, inner sep=1pt},
+    dimlbl/.style={font=\scriptsize, text=uetnavy, inner sep=1.5pt},
+    reslbl/.style={font=\sffamily\footnotesize, text=uetink, inner sep=2pt},
+    grouplbl/.style={font=\sffamily\footnotesize\bfseries, inner sep=2pt},
+    encgrp/.style={draw=uetnavysoft!45, fill=uetaccentbg!40, dashed, line width=0.72pt, inner xsep=8pt, inner ysep=6pt},
+    decgrp/.style={draw=uetmuted!45, fill=uetpanel!55, dashed, line width=0.72pt, inner xsep=8pt, inner ysep=6pt},
+  ]
+
+  % --- top row: Input LL thumbnail, tap, residual sum (+), Output Restored LL ---
+  \node[imgbox] (img-in) at (-\ioX, 0)
+    {\includegraphics[height=\imgH cm, keepaspectratio]{\assetdir/subband-ll.png}};
+  \node[iotitle, anchor=base] (img-in-title) at (-\ioX, \imgH/2 + 0.16) {\inputlabel};
+  \node[iosub, anchor=mid]    (img-in-dim)   at (-\ioX, -\imgH/2 - 0.28) {\inputdim};
+
+  \coordinate (res-tap) at (-\halfSpan, 0);
+  \node[addop] (sum) at (\halfSpan, 0) {$+$};
+
+  \node[imgbox] (img-out) at (\ioX, 0)
+    {\includegraphics[height=\imgH cm, keepaspectratio]{\assetdir/subband-ll-restored.png}};
+  \node[iotitle, anchor=base] (img-out-title) at (\ioX, \imgH/2 + 0.16) {\outputlabel};
+  \node[iosub, anchor=mid]    (img-out-dim)   at (\ioX, -\imgH/2 - 0.28) {\outputdim};
+
+  % --- encoder & decoder Conv 3x3 entry/exit projections ---
+  \node[convblk] (enc-conv) at (-\halfSpan, \convY) {\convlabel};
+  \node[convblk] (dec-conv) at (\halfSpan, \convY) {\convlabel};
+
+  \node[merge] (merge-key) at (-0.76, \convY) {};
+  \node[iosub, right=2.5pt of merge-key] {Resize and fuse};
+
+  % --- multi-scale encoder & decoder LFSSBlock stages (parametric loop) ---
+  \foreach \encCount/\decCount/\dimtxt [count=\i, remember=\i as \previ (initially 0)] in \stageconfig {
+    \pgfmathsetmacro{\yy}{\stageStartY - (\i-1)*\stagePitch}
+    \node[encblk] (enc-\i) at (-\halfSpan, \yy) {\encCount$\times$ \mambalabel};
+    \node[decblk] (dec-\i) at (\halfSpan, \yy) {\decCount$\times$ \mambalabel};
+
+    % Fuse the encoder skip with the resized decoder input before the LFSSBlocks.
+    \node[merge] (merge-\i) at (\halfSpan, \yy - \stagePitch/2) {};
+    \draw[skip] (enc-\i.east) -- (1.03, \yy) |- (merge-\i.west);
+    \node[dimlbl, above=2pt] at (0, \yy) {$\dimtxt$};
+    \draw[mergestep] (merge-\i.north) -- (dec-\i.south);
+
+    % vertical stage transitions
+    \ifnum\i=1
+      \draw[flow] (enc-conv.south) -- (enc-1.north);
+      \draw[flow] (dec-1.north) -- (dec-conv.south);
+    \else
+      \draw[flow] (enc-\previ.south) -- (enc-\i.north);
+      \draw[mergestep] (dec-\i.north) -- (merge-\previ.south);
+    \fi
+    \global\let\nstages\i
+  }
+
+  % --- bottleneck LFSSBlock ---
+  \pgfmathsetmacro{\bneckY}{\stageStartY - (\nstages-1)*\stagePitch - \bneckGap}
+  \node[bneckblk] (bottleneck) at (0, \bneckY) {\bnecklabel};
+
+  % --- background containers ---
+  \coordinate (enc-bottom) at (enc-\nstages.south |- merge-\nstages.south);
+  \begin{scope}[on background layer]
+    \node[encgrp, fit=(enc-conv)(enc-1)(enc-\nstages)(enc-bottom)] (enc-group) {};
+    \node[decgrp, fit=(dec-conv)(dec-1)(dec-\nstages)(merge-\nstages)] (dec-group) {};
+  \end{scope}
+
+  % --- encoder-to-bottleneck and bottleneck-to-decoder orthogonal elbows ---
+  \draw[flow, rounded corners=3.5pt] (enc-\nstages.south) |- (bottleneck.west);
+  \draw[flow, rounded corners=3.5pt] (bottleneck.east) -| (merge-\nstages.south);
+
+  % --- top residual skip & entry/exit flows ---
+  \draw[draw=uetmuted, line width=0.88pt] (img-in.east) -- (res-tap);
+  \fill[uetmuted] (res-tap) circle (1.5pt);
+  \draw[reskip] (res-tap) -- node[above=3.5pt, reslbl] {\reslabel} (sum.west);
+  \draw[flow] (sum.east) -- (img-out.west);
+  \draw[flow] (res-tap) -- (enc-conv.north);
+  \draw[flow] (dec-conv.north) -- (sum.south);
+
+  % --- grouping braces for Encoder & Decoder ---
+  \draw[uetnavysoft, line width=0.82pt, decorate,
+        decoration={brace, amplitude=4.5pt, raise=4pt}]
+    (enc-group.south west) -- (enc-group.north west)
+    node[midway, left=9pt, grouplbl, text=uetnavy] {\enclabel};
+
+  \draw[uetmuted, line width=0.82pt, decorate,
+        decoration={brace, amplitude=4.5pt, raise=4pt}]
+    (dec-group.north east) -- (dec-group.south east)
+    node[midway, right=9pt, grouplbl, text=uetink] {\declabel};
+\end{tikzpicture}%
+\end{document}

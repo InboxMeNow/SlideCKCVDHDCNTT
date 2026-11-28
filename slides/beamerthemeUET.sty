@@ -1,0 +1,409 @@
+\ProvidesPackage{beamerthemeUET}[2026/11/27 Classic Monochrome Academic Beamer Theme for VNU-UET]
+
+% -----------------------------------------------------------------------------
+% Required Packages
+% -----------------------------------------------------------------------------
+\RequirePackage{tikz}
+\RequirePackage{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{etoolbox}
+\RequirePackage{calc}
+\RequirePackage{tcolorbox}
+\RequirePackage{pifont}
+\tcbuselibrary{skins,fitting}
+\usetikzlibrary{calc}
+
+% -----------------------------------------------------------------------------
+% Color Palette: Classic Monochrome Academic UET Navy + Neutral Slate/Gray
+% -----------------------------------------------------------------------------
+\definecolor{uetnavy}{RGB}{20, 54, 86}         % #143656 Primary UET Academic Navy
+\definecolor{uetnavydeep}{RGB}{14, 39, 64}     % #0E2740 Deep Navy
+\definecolor{uetnavysoft}{RGB}{52, 87, 120}    % #345778 Secondary Muted Navy
+\definecolor{uetink}{RGB}{31, 37, 44}          % #1F252C Primary Body Text
+\definecolor{uetmuted}{RGB}{92, 102, 114}      % #5C6672 Secondary / Caption Gray
+\definecolor{uetrule}{RGB}{207, 214, 222}      % #CFD6DE Hairline Rules & Borders
+\definecolor{uetpanel}{RGB}{245, 247, 249}     % #F5F7F9 Quiet Neutral Surface
+\definecolor{uetaccentbg}{RGB}{236, 241, 247}  % #ECF1F7 Soft Monochrome Navy Tint
+
+% Backward-compatible aliases mapped strictly to the monochrome navy/gray palette
+\colorlet{uetblue}{uetnavy}
+\colorlet{uetdarkblue}{uetnavydeep}
+\colorlet{uetcyan}{uetnavysoft}
+\colorlet{uetgreen}{uetnavy}
+\colorlet{uetdarkgreen}{uetnavysoft}
+\colorlet{uetlightgreen}{uetnavysoft}
+\colorlet{uetgreenbg}{uetaccentbg}
+\colorlet{uetdark}{uetink}
+\colorlet{uetgray}{uetmuted}
+\colorlet{uetlightgray}{uetpanel}
+\colorlet{uetborder}{uetrule}
+\colorlet{uetred}{uetnavydeep}
+
+% -----------------------------------------------------------------------------
+% Beamer Color Mappings
+% -----------------------------------------------------------------------------
+\setbeamercolor{background canvas}{bg=white}
+\setbeamercolor{normal text}{fg=uetink, bg=white}
+\setbeamercolor{structure}{fg=uetnavy}
+
+\setbeamercolor{title}{fg=uetnavy, bg=white}
+\setbeamercolor{subtitle}{fg=uetmuted, bg=white}
+\setbeamercolor{author}{fg=uetink, bg=white}
+\setbeamercolor{institute}{fg=uetmuted, bg=white}
+\setbeamercolor{date}{fg=uetmuted, bg=white}
+
+\setbeamercolor{frametitle}{fg=uetnavy, bg=white}
+\setbeamercolor{framesubtitle}{fg=uetmuted, bg=white}
+
+\setbeamercolor{footline}{fg=uetmuted, bg=white}
+\setbeamercolor{item}{fg=uetnavy}
+\setbeamercolor{subitem}{fg=uetmuted}
+\setbeamercolor{subsubitem}{fg=uetmuted}
+
+\setbeamercolor{section in toc}{fg=uetnavy}
+\setbeamercolor{subsection in toc}{fg=uetink}
+
+% -----------------------------------------------------------------------------
+% Font Settings (Calibrated for Fira Sans under XeLaTeX)
+% -----------------------------------------------------------------------------
+\setbeamerfont{title}{size=\LARGE, series=\bfseries}
+\setbeamerfont{subtitle}{size=\normalsize, series=\normalfont}
+\setbeamerfont{author}{size=\normalsize, series=\normalfont}
+\setbeamerfont{institute}{size=\footnotesize, series=\normalfont}
+\setbeamerfont{date}{size=\footnotesize, series=\normalfont}
+
+\setbeamerfont{frametitle}{size=\fontsize{15pt}{18pt}\selectfont, series=\bfseries}
+\setbeamerfont{framesubtitle}{size=\fontsize{8.5pt}{10.5pt}\selectfont, series=\normalfont}
+\setbeamerfont{footline}{size=\scriptsize}
+\setbeamerfont{block title}{size=\fontsize{9.5pt}{12pt}\selectfont, series=\bfseries}
+\setbeamerfont{block body}{size=\fontsize{9pt}{12.5pt}\selectfont, series=\normalfont}
+
+% -----------------------------------------------------------------------------
+% Turn off navigation symbols & configure clean page margins
+% -----------------------------------------------------------------------------
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=0.85cm, text margin right=0.85cm}
+
+% -----------------------------------------------------------------------------
+% Configurable University & Logo Strings
+% -----------------------------------------------------------------------------
+\newcommand{\univlogo}{assets/uet_logo.png}
+\newcommand{\setunivlogo}[1]{\renewcommand{\univlogo}{#1}}
+
+\newcommand{\univname}{VNU University of Engineering and Technology}
+\newcommand{\setunivname}[1]{\renewcommand{\univname}{#1}}
+
+\newcommand{\univsubname}{Vietnam National University, Hanoi}
+\newcommand{\setunivsubname}[1]{\renewcommand{\univsubname}{#1}}
+
+% Optional medium-weight helper (explicitly resets bold series to avoid Fira Sans Ultra)
+\providecommand{\uetmedium}{%
+  \ifcsname firamedium\endcsname\mdseries\firamedium\else\normalfont\fi
+}
+
+% -----------------------------------------------------------------------------
+% Custom Frametitle Template (Fixed, Margin-Aligned Header Band)
+% -----------------------------------------------------------------------------
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip%
+  \begin{beamercolorbox}[wd=\paperwidth, ht=1.18cm, dp=0.08cm]{frametitle}%
+    \begin{tikzpicture}[remember picture, overlay]
+      % Slide title anchored cleanly at left safe-area margin
+      \node[anchor=base west, inner sep=0pt, text=uetnavy]
+        at ([xshift=0.85cm, yshift=-0.84cm]current page.north west) {%
+          \usebeamerfont{frametitle}\insertframetitle%
+        };
+      % Quiet section breadcrumb right-aligned on the same baseline
+      \ifx\insertsectionhead\@empty\else%
+        \node[anchor=base east, inner sep=0pt, text=uetmuted]
+          at ([xshift=-0.85cm, yshift=-0.84cm]current page.north east) {%
+            {\fontsize{7.5pt}{9pt}\selectfont\uetmedium\insertsectionhead}%
+          };
+      \fi
+      % Clean margin-to-margin hairline rule
+      \draw[uetrule, line width=0.55pt]
+        ([xshift=0.85cm, yshift=-1.14cm]current page.north west) --
+        ([xshift=-0.85cm, yshift=-1.14cm]current page.north east);
+    \end{tikzpicture}%
+  \end{beamercolorbox}%
+}
+
+% -----------------------------------------------------------------------------
+% Custom Footline Template (Margin-Aligned Hairline, UET Logo + Plain Page Index)
+% -----------------------------------------------------------------------------
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth, ht=0.78cm, dp=0pt]{footline}%
+    \begin{tikzpicture}[remember picture, overlay]
+      \draw[uetrule, line width=0.45pt]
+        ([xshift=0.85cm, yshift=0.78cm]current page.south west) --
+        ([xshift=-0.85cm, yshift=0.78cm]current page.south east);
+      \IfFileExists{\univlogo}{%
+        \node[anchor=west, inner sep=0pt]
+          at ([xshift=0.85cm, yshift=0.39cm]current page.south west)
+          {\includegraphics[height=0.50cm, keepaspectratio]{\univlogo}};
+      }{}%
+      \node[anchor=west, inner sep=0pt, text=uetnavy]
+        at ([xshift=1.52cm, yshift=0.39cm]current page.south west)
+        {\fontsize{7.4pt}{9pt}\selectfont\uetmedium VNU University of Engineering and Technology};
+      \node[anchor=east, inner sep=0pt, text=uetmuted]
+        at ([xshift=-0.85cm, yshift=0.39cm]current page.south east) {%
+          \ifx\insertshorttitle\@empty\else
+            {\fontsize{6.8pt}{8pt}\selectfont\insertshorttitle}%
+            \hspace{0.28cm}{\color{uetrule}\rule[-0.25ex]{0.5pt}{1.6ex}}\hspace{0.28cm}%
+          \fi
+          {\fontsize{7.2pt}{8.5pt}\selectfont{\uetmedium\color{uetnavy}\insertframenumber}\color{uetmuted}\,/\,\inserttotalframenumber}%
+        };
+    \end{tikzpicture}%
+  \end{beamercolorbox}%
+}
+
+% -----------------------------------------------------------------------------
+% Itemize & Enumerate Styling (Restrained Classic Academic Markers)
+% -----------------------------------------------------------------------------
+\setbeamertemplate{itemize item}{%
+  \tikz[baseline=-0.55ex]\fill[uetnavy] (0,0) circle (1.35pt);%
+}
+\setbeamertemplate{itemize subitem}{%
+  {\color{uetmuted}--}%
+}
+\setbeamertemplate{itemize subsubitem}{%
+  \tikz[baseline=-0.55ex]\draw[uetmuted, line width=0.55pt] (0,0) circle (1.15pt);%
+}
+
+\setbeamertemplate{enumerate item}{%
+  {\uetmedium\color{uetnavy}\insertenumlabel.}%
+}
+\setbeamertemplate{enumerate subitem}{%
+  {\color{uetmuted}\insertenumlabel.\insertsubenumlabel}%
+}
+
+% -----------------------------------------------------------------------------
+% Custom Block Styling (Quiet Left-Rule Academic Callout, No Shadow or Banner)
+% -----------------------------------------------------------------------------
+\setbeamertemplate{block begin}{%
+  \begin{tcolorbox}[
+    enhanced,
+    colback=uetpanel,
+    colframe=uetrule,
+    boxrule=0.45pt,
+    borderline west={2.2pt}{0pt}{uetnavy},
+    arc=1.5pt,
+    title={\insertblocktitle},
+    attach title to upper={\par\vspace{3pt}},
+    coltitle=uetnavy,
+    fonttitle=\usebeamerfont{block title},
+    fontupper=\usebeamerfont{block body}\color{uetink}\raggedright,
+    left=10pt, right=10pt, top=6pt, bottom=6.5pt,
+    boxsep=0pt,
+    before skip=0pt, after skip=0pt
+  ]%
+}
+\setbeamertemplate{block end}{%
+  \end{tcolorbox}%
+}
+
+\setbeamertemplate{block alerted begin}{%
+  \begin{tcolorbox}[
+    enhanced,
+    colback=uetaccentbg,
+    colframe=uetnavysoft!50,
+    boxrule=0.45pt,
+    borderline west={2.2pt}{0pt}{uetnavydeep},
+    arc=1.5pt,
+    title={\insertblocktitle},
+    attach title to upper={\par\vspace{3pt}},
+    coltitle=uetnavydeep,
+    fonttitle=\usebeamerfont{block title},
+    fontupper=\usebeamerfont{block body}\color{uetink}\raggedright,
+    left=10pt, right=10pt, top=6pt, bottom=6.5pt,
+    boxsep=0pt,
+    before skip=0pt, after skip=0pt
+  ]%
+}
+\setbeamertemplate{block alerted end}{%
+  \end{tcolorbox}%
+}
+
+\setbeamertemplate{block example begin}{%
+  \begin{tcolorbox}[
+    enhanced,
+    colback=white,
+    colframe=uetrule,
+    boxrule=0.45pt,
+    borderline west={2.2pt}{0pt}{uetnavysoft},
+    arc=1.5pt,
+    title={\insertblocktitle},
+    attach title to upper={\par\vspace{3pt}},
+    coltitle=uetnavysoft,
+    fonttitle=\usebeamerfont{block title},
+    fontupper=\usebeamerfont{block body}\color{uetink}\raggedright,
+    left=10pt, right=10pt, top=6pt, bottom=6.5pt,
+    boxsep=0pt,
+    before skip=0pt, after skip=0pt
+  ]%
+}
+\setbeamertemplate{block example end}{%
+  \end{tcolorbox}%
+}
+
+% -----------------------------------------------------------------------------
+% Table of Contents Styling
+% -----------------------------------------------------------------------------
+\setbeamertemplate{section in toc}{%
+  {\uetmedium\color{uetnavy}\inserttocsectionnumber.}%
+  \hspace{0.25cm}%
+  {\bfseries\color{uetnavy}\inserttocsection}%
+}
+
+\setbeamertemplate{subsection in toc}{%
+  \hspace{0.55cm}%
+  {\color{uetmuted}--}\hspace{0.18cm}%
+  {\color{uetink}\inserttocsubsection}%
+}
+
+% -----------------------------------------------------------------------------
+% Custom Title Page Layout (Clean Academic Editorial Cover — Unboxed, No Triangles)
+% -----------------------------------------------------------------------------
+\newcommand{\supervisor}[1]{\def\@supervisor{#1}}
+\newcommand{\studentid}[1]{\def\@studentid{#1}}
+\newcommand{\department}[1]{\def\@department{#1}}
+\supervisor{}
+\studentid{}
+\department{}
+
+\setbeamertemplate{title page}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    % Subtle bottom hairline aligned strictly to safe-area margins
+    \draw[uetrule, line width=0.5pt]
+      ([xshift=0.85cm, yshift=0.85cm]current page.south west) --
+      ([xshift=-0.85cm, yshift=0.85cm]current page.south east);
+  \end{tikzpicture}%
+  \vspace*{0.42cm}%
+  % Original UET and FIT logos side by side at 2.00 cm height (cover only)
+  \noindent
+  \begin{minipage}[c]{\textwidth}
+    \IfFileExists{\univlogo}{%
+      \includegraphics[height=2.00cm, keepaspectratio]{\univlogo}%
+    }{}%
+    \hspace{0.48cm}%
+    \IfFileExists{assets/fit_logo.png}{%
+      \includegraphics[height=2.00cm, keepaspectratio]{assets/fit_logo.png}%
+    }{}%
+    \ifx\univname\@empty\else
+      \hspace{0.55cm}%
+      {\fontsize{12pt}{15pt}\selectfont\bfseries\color{uetnavy}\univname}%
+    \fi
+  \end{minipage}
+
+  \vspace{1.25cm}
+
+  % Unboxed, crisp editorial title
+  \noindent
+  {\fontsize{25pt}{30pt}\selectfont\bfseries\color{uetnavy}%
+    \ifcsname addfontfeature\endcsname\addfontfeature{LetterSpace=2.0}\fi
+    \inserttitle\par}
+  \ifx\insertsubtitle\@empty\else
+    \vspace{0.22cm}%
+    {\fontsize{11.5pt}{15pt}\selectfont\color{uetmuted}\insertsubtitle\par}
+  \fi
+
+  \vspace{0.34cm}
+  \noindent
+  {\color{uetnavy}\rule{2.4cm}{1.6pt}}%
+  {\color{uetrule}\rule{\dimexpr\textwidth-2.4cm\relax}{0.5pt}}\par
+
+  \vspace{0.62cm}
+
+  % Team details on one clean horizontal line
+  \noindent
+  \ifx\beamer@shortauthor\@empty\else
+    {\fontsize{8pt}{10pt}\selectfont\uetmedium\color{uetmuted}%
+      \ifcsname addfontfeature\endcsname\addfontfeature{LetterSpace=5.0}\fi
+      TEAM MEMBERS}\par
+    \vspace{0.18cm}%
+    {\fontsize{11.5pt}{15pt}\selectfont\color{uetink}\insertauthor\par}
+  \fi
+}
+
+% -----------------------------------------------------------------------------
+% Helper Card Environments & Monochrome Metric Tile
+% -----------------------------------------------------------------------------
+\newenvironment{uetcard}[1][]{%
+  \begin{tcolorbox}[
+    enhanced,
+    colback=white,
+    colframe=uetrule,
+    boxrule=0.5pt,
+    arc=1.5pt,
+    left=8pt, right=8pt, top=7pt, bottom=7pt,
+    boxsep=0pt,
+    #1
+  ]%
+}{%
+  \end{tcolorbox}%
+}
+
+\newenvironment{accentcard}[2][uetnavy]{%
+  \begin{tcolorbox}[
+    enhanced,
+    colback=uetpanel,
+    colframe=uetrule,
+    boxrule=0.45pt,
+    borderline west={2.2pt}{0pt}{#1},
+    arc=1.5pt,
+    title={#2},
+    coltitle=#1,
+    fonttitle=\fontsize{9pt}{11pt}\selectfont\bfseries,
+    colbacktitle=uetpanel,
+    titlerule=0pt,
+    left=9pt, right=9pt, top=2pt, bottom=6pt,
+    toptitle=6pt, bottomtitle=1pt,
+    boxsep=0pt
+  ]%
+}{%
+  \end{tcolorbox}%
+}
+
+% Quiet Monochrome Academic Metric Tile (Uniform Top Accent Rule, Locked Baselines)
+\newcommand{\statcard}[3][uetnavy]{%
+  \begin{tcolorbox}[
+    enhanced,
+    colback=uetpanel,
+    colframe=uetrule,
+    borderline north={2.0pt}{0pt}{#1},
+    arc=1.5pt,
+    sharp corners=north,
+    boxrule=0.45pt,
+    height=1.95cm,
+    valign=center,
+    halign=center,
+    left=6pt, right=6pt, top=6pt, bottom=6pt,
+    boxsep=0pt
+  ]
+    {\fontsize{18.5pt}{22pt}\selectfont\bfseries\color{#1}\strut#2\strut}\\[5pt]
+    {\fontsize{8.5pt}{10.5pt}\selectfont\uetmedium\color{uetmuted}\strut#3\strut}
+  \end{tcolorbox}%
+}
+
+% Subtle check/cross helpers (monochrome-safe)
+\newcommand{\cmark}{\textcolor{uetnavy}{\ding{51}}}
+\newcommand{\xmark}{\textcolor{uetmuted}{\ding{55}}}
+
+% -----------------------------------------------------------------------------
+% Automatic Section Divider Slide Template
+% -----------------------------------------------------------------------------
+\newcommand{\enableSectionSlides}{%
+  \AtBeginSection[]{
+    \begin{frame}[plain]
+      \vspace*{2.2cm}
+      \noindent
+      {\fontsize{8.5pt}{10pt}\selectfont\uetmedium\color{uetmuted}%
+        \ifcsname addfontfeature\endcsname\addfontfeature{LetterSpace=6.0}\fi
+        SECTION \Roman{section}}\par
+      \vspace{0.25cm}
+      {\fontsize{22pt}{27pt}\selectfont\bfseries\color{uetnavy}\insertsectionhead}\par
+      \vspace{0.35cm}
+      {\color{uetnavy}\rule{2.4cm}{1.6pt}}{\color{uetrule}\rule{\dimexpr\textwidth-2.4cm\relax}{0.5pt}}\par
+    \end{frame}
+  }
+}

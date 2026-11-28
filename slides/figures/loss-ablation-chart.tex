@@ -1,0 +1,41 @@
+% Zero-based horizontal bar chart of Loss Ablation PSNR gain over MSE alone (Paper Table 14).
+% Plots Delta PSNR from 0.000 dB to avoid truncated-axis distortion.
+\begin{tikzpicture}
+  \begin{axis}[
+    xbar,
+    bar shift=0pt,
+    width=6.20cm,
+    height=3.20cm,
+    bar width=9pt,
+    xmin=0, xmax=0.41,
+    xtick={0,0.1,0.2,0.3,0.4},
+    xticklabels={0.0,0.1,0.2,0.3,0.4},
+    ytick={1,2,3,4},
+    yticklabels={MSE only, + $0.02\mathcal{L}_1$, + $0.01\mathcal{L}_{\mathrm{edge}}$, Full loss},
+    xlabel={$\Delta$PSNR over MSE only (dB, fixed 34.628 FPS)},
+    xmajorgrids=true,
+    grid style={uetrule, line width=0.45pt},
+    axis y line*=left,
+    axis x line*=bottom,
+    axis line style={uetink!75, line width=0.6pt},
+    tick label style={font=\sffamily\fontsize{7.4}{8.8}\selectfont, text=uetink},
+    label style={font=\sffamily\fontsize{7.4}{8.8}\selectfont, text=uetink},
+    nodes near coords,
+    nodes near coords align={horizontal},
+    every node near coord/.append style={
+      font=\sffamily\fontsize{7.1}{8.4}\selectfont\bfseries,
+      text=uetink, xshift=2pt,
+      /pgf/number format/.cd, fixed, fixed zerofill, precision=3, showpos
+    },
+    enlarge y limits=0.22
+  ]
+    \addplot[fill=uetnavysoft!70, draw=uetnavysoft] coordinates {
+      (0.000,1)
+      (0.118,2)
+      (0.206,3)
+    };
+    \addplot[fill=uetnavy, draw=uetnavydeep] coordinates {
+      (0.319,4)
+    };
+  \end{axis}
+\end{tikzpicture}

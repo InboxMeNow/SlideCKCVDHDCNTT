@@ -1,0 +1,115 @@
+% 4-panel Quality-Throughput comparison reproducing Paper Figure 2
+% Exact coordinates from Tables 3 and 4 (PSNR vs. log-scale FPS).
+% Restrained categorical palette ensures all 7 series are distinguishable at slide scale.
+\definecolor{pltgray}{RGB}{100,116,139}
+\definecolor{pltochre}{RGB}{180,83,9}
+\definecolor{pltsteel}{RGB}{37,99,165}
+\definecolor{pltplum}{RGB}{126,34,158}
+\definecolor{pltcrimson}{RGB}{185,28,28}
+\definecolor{pltteal}{RGB}{14,116,144}
+\definecolor{pltemerald}{RGB}{21,128,61}
+
+\begin{tikzpicture}
+  \begin{groupplot}[
+    group style={
+      group size=2 by 2,
+      horizontal sep=1.35cm,
+      vertical sep=0.98cm
+    },
+    width=6.28cm,
+    height=2.58cm,
+    xmode=log,
+    xmin=2.6, xmax=52,
+    xtick={3,5,10,20,40},
+    xticklabels={3,5,10,20,40},
+    log ticks with fixed point,
+    grid=major,
+    grid style={uetrule, line width=0.4pt},
+    axis line style={uetink!75, line width=0.55pt},
+    tick label style={font=\sffamily\fontsize{7}{8}\selectfont, text=uetink},
+    label style={font=\sffamily\fontsize{7.4}{8.5}\selectfont, text=uetink},
+    title style={font=\sffamily\fontsize{8}{9.2}\selectfont\bfseries, text=uetnavy, yshift=-3pt},
+    every axis plot/.append style={only marks}
+  ]
+
+  % Panel 1: SOTS-ITS
+  \nextgroupplot[
+    title={SOTS-ITS (Synthetic Indoor)},
+    ylabel={PSNR (dB)},
+    ymin=19.5, ymax=40.0,
+    ytick={20,25,30,35,40},
+    legend to name=paretolegend,
+    legend columns=4,
+    legend cell align=left,
+    legend style={
+      draw=uetrule, fill=uetpanel, rounded corners=2pt,
+      font=\sffamily\fontsize{7.2}{8.5}\selectfont,
+      inner sep=4pt,
+      /tikz/every odd column/.append style={column sep=3pt},
+      /tikz/every even column/.append style={column sep=12pt}
+    }
+  ]
+    \addplot[mark=*, mark size=1.8pt, color=pltgray] coordinates {(7.8008, 21.700)};
+    \addlegendentry{DCP}
+    \addplot[mark=square*, mark size=1.8pt, color=pltochre] coordinates {(4.1056, 22.760)};
+    \addlegendentry{CAP}
+    \addplot[mark=triangle*, mark size=2.1pt, color=pltsteel] coordinates {(18.3750, 32.210)};
+    \addlegendentry{GridDehazeNet}
+    \addplot[mark=triangle*, mark options={rotate=180}, mark size=2.1pt, color=pltplum] coordinates {(3.6658, 35.610)};
+    \addlegendentry{MB-TaylorFormer V2}
+    \addplot[mark=+, mark size=2.5pt, line width=0.95pt, color=pltcrimson] coordinates {(3.0700, 37.540)};
+    \addlegendentry{UDPNet}
+    \addplot[mark=diamond*, mark size=2.4pt, color=pltteal] coordinates {(27.5926, 30.310)};
+    \addlegendentry{WDMamba}
+    \addplot[mark=star, mark size=3.4pt, line width=1.0pt, color=pltemerald] coordinates {(34.6280, 29.727)};
+    \addlegendentry{\textbf{LightWaveDehaze (ours)}}
+
+  % Panel 2: SOTS-OTS
+  \nextgroupplot[
+    title={SOTS-OTS (Synthetic Outdoor)},
+    ymin=15.0, ymax=37.5,
+    ytick={15,20,25,30,35}
+  ]
+    \addplot[mark=*, mark size=1.8pt, color=pltgray] coordinates {(8.1214, 17.100)};
+    \addplot[mark=square*, mark size=1.8pt, color=pltochre] coordinates {(4.2621, 21.440)};
+    \addplot[mark=triangle*, mark size=2.1pt, color=pltsteel] coordinates {(18.7870, 31.470)};
+    \addplot[mark=triangle*, mark options={rotate=180}, mark size=2.1pt, color=pltplum] coordinates {(3.7802, 35.390)};
+    \addplot[mark=+, mark size=2.5pt, line width=0.95pt, color=pltcrimson] coordinates {(3.2085, 35.260)};
+    \addplot[mark=diamond*, mark size=2.4pt, color=pltteal] coordinates {(28.1226, 32.350)};
+    \addplot[mark=star, mark size=3.4pt, line width=1.0pt, color=pltemerald] coordinates {(37.5800, 31.550)};
+
+  % Panel 3: I-HAZE
+  \nextgroupplot[
+    title={I-HAZE (Real Indoor, 5 test images)},
+    xlabel={Throughput (FPS, log scale)},
+    ylabel={PSNR (dB)},
+    ymin=9.8, ymax=21.5,
+    ytick={10,13,16,19}
+  ]
+    \addplot[mark=*, mark size=1.8pt, color=pltgray] coordinates {(8.9836, 11.500)};
+    \addplot[mark=square*, mark size=1.8pt, color=pltochre] coordinates {(4.7128, 15.120)};
+    \addplot[mark=triangle*, mark size=2.1pt, color=pltsteel] coordinates {(19.8740, 14.400)};
+    \addplot[mark=triangle*, mark options={rotate=180}, mark size=2.1pt, color=pltplum] coordinates {(4.4712, 11.090)};
+    \addplot[mark=+, mark size=2.5pt, line width=0.95pt, color=pltcrimson] coordinates {(4.2184, 11.940)};
+    \addplot[mark=diamond*, mark size=2.4pt, color=pltteal] coordinates {(32.4480, 15.480)};
+    \addplot[mark=star, mark size=3.4pt, line width=1.0pt, color=pltemerald] coordinates {(42.5800, 20.003)};
+
+  % Panel 4: O-HAZE
+  \nextgroupplot[
+    title={O-HAZE (Real Outdoor, 5 test images)},
+    xlabel={Throughput (FPS, log scale)},
+    ymin=12.5, ymax=30.0,
+    ytick={15,20,25,30}
+  ]
+    \addplot[mark=*, mark size=1.8pt, color=pltgray] coordinates {(6.4763, 14.300)};
+    \addplot[mark=square*, mark size=1.8pt, color=pltochre] coordinates {(3.9736, 16.780)};
+    \addplot[mark=triangle*, mark size=2.1pt, color=pltsteel] coordinates {(15.2730, 17.320)};
+    \addplot[mark=triangle*, mark options={rotate=180}, mark size=2.1pt, color=pltplum] coordinates {(3.6894, 18.230)};
+    \addplot[mark=+, mark size=2.5pt, line width=0.95pt, color=pltcrimson] coordinates {(3.2984, 18.270)};
+    \addplot[mark=diamond*, mark size=2.4pt, color=pltteal] coordinates {(16.2740, 27.250)};
+    \addplot[mark=star, mark size=3.4pt, line width=1.0pt, color=pltemerald] coordinates {(17.3750, 27.860)};
+
+  \end{groupplot}
+  \node[anchor=north] at ($(group c1r2.south)!0.5!(group c2r2.south) + (0,-0.74cm)$)
+    {\pgfplotslegendfromname{paretolegend}};
+\end{tikzpicture}

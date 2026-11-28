@@ -1,0 +1,111 @@
+% Overall architecture from reference slide 9, with the RGB residual from the detailed DEN slide.
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  >=Stealth,
+  flow/.style={draw=uetnavydeep, line width=0.92pt, -{Stealth[length=1.50mm, width=1.08mm]}},
+  bypass/.style={draw=uetnavysoft, line width=0.88pt, -{Stealth[length=1.50mm, width=1.08mm]}},
+  mod/.style={
+    draw=uetnavy, line width=0.92pt, fill=white,
+    align=center, inner sep=2pt, text=uetnavydeep,
+    font=\fontsize{7.4pt}{9.0pt}\selectfont\bfseries
+  },
+  modhi/.style={
+    draw=uetnavy, line width=0.98pt, fill=uetaccentbg,
+    align=center, inner sep=2.5pt, text=uetnavydeep,
+    font=\fontsize{7.4pt}{8.8pt}\selectfont\bfseries
+  },
+  modst2/.style={
+    draw=uetnavysoft, line width=0.98pt, fill=white,
+    align=center, inner sep=3pt, text=uetnavydeep,
+    font=\fontsize{7.1pt}{8.5pt}\selectfont\bfseries
+  },
+  imgbox/.style={draw=uetrule, line width=0.55pt, inner sep=0pt, outer sep=0pt},
+  lbl/.style={font=\fontsize{6.8pt}{8.0pt}\selectfont\bfseries, text=uetnavy, inner sep=1pt}
+]
+  % Stage 1 dashed container [1.82 .. 9.10]
+  \fill[uetpanel!55] (1.82, -2.30) rectangle (9.10, 2.48);
+  \draw[uetnavy!50, dashed, line width=0.82pt] (1.82, -2.30) rectangle (9.10, 2.48);
+  \node[fill=uetaccentbg, draw=uetnavy!35, line width=0.5pt,
+    inner xsep=6pt, inner ysep=2.6pt, text=uetnavy,
+    font=\fontsize{7.8pt}{9.2pt}\selectfont\bfseries]
+    at (5.46, 2.12) {Stage 1: Low-Frequency Restoration (Wavelet--Mamba)};
+
+  % Stage 2 dashed container [9.26 .. 14.26]
+  \fill[uetaccentbg!45] (9.26, -2.30) rectangle (14.26, 2.48);
+  \draw[uetnavysoft!70, dashed, line width=0.82pt] (9.26, -2.30) rectangle (14.26, 2.48);
+  \node[fill=white, draw=uetnavysoft!55, line width=0.5pt,
+    inner xsep=6pt, inner ysep=2.6pt, text=uetnavysoft,
+    font=\fontsize{7.8pt}{9.2pt}\selectfont\bfseries]
+    at (11.76, 2.12) {Stage 2: Detail Refinement};
+
+  % Input card (left of Stage 1) [0.00 .. 1.50]
+  \fill[uetpanel!45] (0.00, -1.10) rectangle (1.50, 0.90);
+  \draw[uetrule, line width=0.65pt] (0.00, -1.10) rectangle (1.50, 0.90);
+  \node[lbl] at (0.75, 0.65) {Hazy Input $I$};
+  \node[imgbox] (inp) at (0.75, -0.24)
+    {\includegraphics[width=1.28cm,keepaspectratio]{assets/overview-hazy-input.png}};
+
+  % Haar DWT vertical block
+  \node[mod, minimum width=0.72cm, minimum height=3.15cm] (dwt) at (2.32, -0.20)
+    {Haar\\[2pt]DWT};
+
+  % Top branch: LL -> LFRN (Mamba) -> Restored LL
+  \node[lbl] at (3.52, 1.38) {$L$ (LL subband)};
+  \node[imgbox] (ll) at (3.52, 0.65)
+    {\includegraphics[width=0.94cm,height=0.98cm,keepaspectratio]{assets/subband-ll.png}};
+
+  \node[modhi, text width=1.54cm, minimum height=0.98cm] (lfrn) at (5.30, 0.65)
+    {LFRN\\[1.5pt]{\normalfont\fontsize{6.3pt}{7.4pt}\selectfont Mamba\\19 LFSSBlocks}};
+
+  \node[lbl] at (7.08, 1.38) {Restored $\widehat{L}$};
+  \node[imgbox] (llhat) at (7.08, 0.65)
+    {\includegraphics[width=0.94cm,height=0.98cm,keepaspectratio]{assets/subband-ll-restored.png}};
+
+  % Bottom branch: Retained High-Frequency Subbands (LH, HL, HH) [3.04 .. 6.42]
+  \fill[white] (3.04, -2.04) rectangle (6.42, -0.24);
+  \draw[uetrule, dashed, line width=0.68pt] (3.04, -2.04) rectangle (6.42, -0.24);
+  \node[font=\fontsize{6.4pt}{7.4pt}\selectfont\bfseries, text=uetnavysoft] at (3.62, -0.44) {LH ($H_1$)};
+  \node[font=\fontsize{6.4pt}{7.4pt}\selectfont\bfseries, text=uetnavysoft] at (4.73, -0.44) {HL ($H_2$)};
+  \node[font=\fontsize{6.4pt}{7.4pt}\selectfont\bfseries, text=uetnavysoft] at (5.84, -0.44) {HH ($H_3$)};
+  \node[imgbox] at (3.62, -1.04) {\includegraphics[width=0.80cm,height=0.84cm,keepaspectratio]{assets/subband-lh.png}};
+  \node[imgbox] at (4.73, -1.04) {\includegraphics[width=0.80cm,height=0.84cm,keepaspectratio]{assets/subband-hl.png}};
+  \node[imgbox] at (5.84, -1.04) {\includegraphics[width=0.80cm,height=0.84cm,keepaspectratio]{assets/subband-hh.png}};
+  \node[font=\fontsize{5.9pt}{7.0pt}\selectfont, text=uetmuted]
+    at (4.73, -1.78) {High-frequency bypass};
+
+  % Haar IWT vertical block
+  \node[mod, minimum width=0.72cm, minimum height=3.15cm] (iwt) at (8.56, -0.20)
+    {Haar\\[2pt]IWT};
+
+  % Compact DEN with FeatureAdapters estimates Q; DetailAdapter adds an RGB residual.
+  \node[lbl, text=uetnavysoft] at (9.86, 0.64) {Coarse $I_0$};
+  \node[imgbox] (i0) at (9.86, -0.20)
+    {\includegraphics[width=0.92cm,keepaspectratio]{assets/coarse-i0.png}};
+
+  \node[modst2, minimum width=1.86cm, minimum height=2.40cm, text width=1.74cm] (den) at (11.62, -0.20)
+    {Compact DEN\\[1.5pt]
+     {\normalfont\fontsize{5.8pt}{7.0pt}\selectfont +\,\mbox{FeatureAdapters}\\RGB estimate $Q$}\\[3pt]
+     {\color{uetrule}\rule{1.38cm}{0.45pt}}\\[3pt]
+     DetailAdapter\\[1.5pt]
+     {\normalfont\fontsize{5.8pt}{7.0pt}\selectfont RGB residual}};
+  \node[font=\fontsize{6.4pt}{7.6pt}\selectfont, text=uetnavysoft]
+    at (11.62, -1.75) {$Y = Q + \mathrm{DetailAdapter}(Q)$};
+
+  \fill[white] (12.90, -0.98) rectangle (14.12, 0.72);
+  \draw[uetrule, line width=0.60pt] (12.90, -0.98) rectangle (14.12, 0.72);
+  \node[lbl] at (13.51, 0.50) {Output $Y$};
+  \node[imgbox] (out) at (13.51, -0.24)
+    {\includegraphics[width=1.04cm,keepaspectratio]{assets/overview-restored-output.png}};
+
+  % Anchor-to-anchor connectors (every horizontal shaft >= 3.5 mm)
+  \draw[flow]   (1.50, -0.20) -- (dwt.west);
+  \draw[flow]   (dwt.east |- ll.center) -- (ll.west);
+  \draw[bypass] (dwt.east |- 0, -1.04)  -- (3.04, -1.04);
+  \draw[flow]   (ll.east)    -- (lfrn.west);
+  \draw[flow]   (lfrn.east)  -- (llhat.west);
+  \draw[flow]   (llhat.east) -- (iwt.west |- llhat.center);
+  \draw[bypass] (6.42, -1.04) -- node[above=2pt, font=\fontsize{6.6pt}{7.6pt}\selectfont, text=uetnavysoft] {$H_1, H_2, H_3$} (iwt.west |- 0, -1.04);
+  \draw[flow]   (iwt.east) -- (i0.west);
+  \draw[flow]   (i0.east)  -- (den.west);
+  \draw[flow]   (den.east) -- (12.90, -0.20);
+\end{tikzpicture}

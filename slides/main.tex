@@ -1,0 +1,680 @@
+% !TEX program = xelatex
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage[english]{babel}
+\usefonttheme{professionalfonts}
+\usepackage{fontspec}
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\usepackage{appendixnumberbeamer}
+
+% -----------------------------------------------------------------------------
+% Typography: Fira Sans + Harmonized Math (matching Midterm UET Monochrome deck)
+% -----------------------------------------------------------------------------
+\setsansfont{Fira Sans}[
+  UprightFont = * Regular,
+  ItalicFont = * Italic,
+  BoldFont = * SemiBold,
+  BoldItalicFont = * SemiBold Italic,
+  Numbers = Lining
+]
+\setmainfont{Fira Sans}[
+  UprightFont = * Regular,
+  ItalicFont = * Italic,
+  BoldFont = * SemiBold,
+  BoldItalicFont = * SemiBold Italic,
+  Numbers = Lining
+]
+\setmonofont{Fira Mono}[Scale=MatchLowercase]
+\newfontfamily\firalight{Fira Sans Light}
+\newfontfamily\firamedium{Fira Sans Medium}[
+  BoldFont = {Fira Sans SemiBold},
+  ItalicFont = {Fira Sans Medium Italic}
+]
+\newfontfamily\firatabular{Fira Sans}[
+  UprightFont = * Regular,
+  BoldFont = * SemiBold,
+  Numbers = {Lining, Monospaced},
+  Ligatures = TeX
+]
+
+\setmathfont{TeX Gyre DejaVu Math}[Scale=MatchLowercase]
+\setmathfont{Fira Sans Regular}[range=up/{latin,Latin,num}]
+\setmathfont{Fira Sans Italic}[range=it/{latin,Latin}]
+\setmathfont{Fira Sans SemiBold}[range=bfup/{latin,Latin,num}]
+\setmathfont{Fira Sans SemiBold Italic}[range=bfit/{latin,Latin}]
+
+\usepackage{beamerthemeUET}
+% Deck-level header/footer simplification: remove section breadcrumb, footer logo/texts,
+% and top/bottom hairline rules; keep plain slide number only
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip%
+  \begin{beamercolorbox}[wd=\paperwidth, ht=1.18cm, dp=0.08cm]{frametitle}%
+    \begin{tikzpicture}[remember picture, overlay]
+      \node[anchor=base west, inner sep=0pt, text=uetnavy]
+        at ([xshift=0.85cm, yshift=-0.84cm]current page.north west) {%
+          \usebeamerfont{frametitle}\insertframetitle%
+        };
+    \end{tikzpicture}%
+  \end{beamercolorbox}%
+}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth, ht=0.78cm, dp=0pt]{footline}%
+    \begin{tikzpicture}[remember picture, overlay]
+      \node[anchor=east, inner sep=0pt, text=uetnavy]
+        at ([xshift=-0.85cm, yshift=0.39cm]current page.south east) {%
+          {\fontsize{7.2pt}{8.5pt}\selectfont\uetmedium\insertframenumber}%
+        };
+    \end{tikzpicture}%
+  \end{beamercolorbox}%
+}
+\usepackage{standalone}
+\usepackage{booktabs,tabularx,colortbl}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepgfplotslibrary{groupplots}
+\usetikzlibrary{calc,arrows.meta,positioning,fit,backgrounds,decorations.pathreplacing}
+
+% OpenTikZ canonical light Okabe-Ito palette (used by standalone OpenTikZ figures)
+\definecolor{otblue}{HTML}{0072B2}
+\definecolor{otorange}{HTML}{E69F00}
+\definecolor{otteal}{HTML}{009E73}
+\definecolor{otpurple}{HTML}{CC79A7}
+\definecolor{otgray}{HTML}{5A5A5A}
+
+\setbeamerfont{normal text}{size=\normalsize}
+
+% Publication-grade booktabs rules (identical to Midterm deck)
+\renewcommand{\heavyrulewidth}{0.95pt}
+\renewcommand{\lightrulewidth}{0.45pt}
+\renewcommand{\cmidrulewidth}{0.40pt}
+\newcommand{\uettoprule}{\arrayrulecolor{uetnavy}\toprule\arrayrulecolor{uetrule}}
+\newcommand{\uetmidrule}{\arrayrulecolor{uetrule}\midrule}
+\newcommand{\uetbottomrule}{\arrayrulecolor{uetnavy}\bottomrule\arrayrulecolor{uetrule}}
+
+% Seamless equal-height card matching beamerthemeUET block rhythm
+\newenvironment{eqcard}[3][uetnavy]{%
+  \begin{tcolorbox}[
+    enhanced,
+    colback=uetpanel,
+    colframe=uetrule,
+    boxrule=0.45pt,
+    borderline west={2.2pt}{0pt}{#1},
+    arc=1.5pt,
+    title={#2},
+    attach title to upper={\par\vspace{5pt}},
+    coltitle=#1,
+    fonttitle=\fontsize{9.4pt}{11.4pt}\selectfont\bfseries,
+    left=10pt, right=10pt, top=7.5pt, bottom=8pt,
+    boxsep=0pt,
+    before skip=0pt, after skip=0pt,
+    equal height group=#3
+  ]%
+}{%
+  \end{tcolorbox}%
+}
+
+\hypersetup{
+  pdftitle={LIGHT WAVE DEHAZE — Final Presentation},
+  pdfauthor={Lương Duy Quân, Lê Minh Sơn, Nguyễn Khánh Việt},
+  pdfsubject={Wavelet--Mamba Restoration, Residual Adapters, Experiments, and Ablation Study}
+}
+
+\title[LIGHT WAVE DEHAZE]{LIGHT WAVE DEHAZE}
+\subtitle{}
+\author[Team Members]{Lương Duy Quân\hspace{1.05cm}Lê Minh Sơn\hspace{1.05cm}Nguyễn Khánh Việt}
+\date{}
+\setunivname{}
+
+\newcommand{\key}[1]{\textbf{\color{uetnavy}#1}}
+\newcommand{\skey}[1]{\textbf{\color{uetnavysoft}#1}}
+\newcommand{\leadin}[1]{{\fontsize{9.4pt}{11.6pt}\selectfont\uetmedium\color{uetnavy}#1\strut}}
+\newcommand{\takeaway}[1]{{\fontsize{8.8pt}{11.2pt}\selectfont\color{uetink}#1}}
+\newcommand{\foot}[1]{{\fontsize{7.3pt}{9.2pt}\selectfont\color{uetmuted}#1}}
+
+\begin{document}
+
+% =============================================================================
+% Slide 1: Cover (identical UET Monochrome academic format to Midterm)
+% =============================================================================
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% =============================================================================
+% Slide 2: Motivation — Frequency-Swap Observation (Paper Section 3.2)
+% =============================================================================
+\section{Motivation}
+\begin{frame}{Frequency-Swap Observation}
+  \centering
+  \vspace{-0.08cm}
+  \includegraphics[width=0.88\textwidth,height=4.88cm,keepaspectratio]{assets/swap-experiment.png}\par
+  \vspace{0.14cm}
+  \takeaway{\key{Observation:} Swapping low-frequency $L$ transfers haze; retained high frequencies still contain degradation and need Stage~2 refinement.}\par
+\end{frame}
+
+% =============================================================================
+% Slide 3: Proposed Method — Overall Architecture (Paper Fig. 1 / Ref Slide 9)
+% =============================================================================
+\section{Method}
+\begin{frame}{Overall Architecture}
+  \centering
+  \vspace{-0.04cm}
+  \input{figures/overall-architecture.tex}\par
+\end{frame}
+
+% =============================================================================
+% Slide 4: Proposed Method — LFRN Vector TikZ (Paper Section 3.3 / Ref Slide 10)
+% =============================================================================
+\begin{frame}{LFRN: Low-Frequency Restoration}
+  \centering
+  \vspace{-0.08cm}
+  \input{figures/lfrn-architecture.tex}\par
+\end{frame}
+
+% =============================================================================
+% Slide 5: Proposed Method — Compact DEN & Adapters (Paper Section 3.4)
+% =============================================================================
+\begin{frame}{Compact DEN and Residual Adapters}
+  \centering
+  \vspace{-0.10cm}
+  \input{figures/den-architecture.tex}\par
+\end{frame}
+
+% =============================================================================
+% Slide 6: Proposed Method — Loss Function & Backprop (Paper Section 3.5)
+% =============================================================================
+\begin{frame}{Loss Function and Backpropagation}
+  \centering
+  \vspace{-0.08cm}
+  \input{figures/loss-backprop.tex}\par
+\end{frame}
+
+% =============================================================================
+% Slide 7: Experiments — Expanded Datasets & Hardware (Paper Table 1)
+% =============================================================================
+\section{Experiments}
+\begin{frame}{Expanded Datasets and Evaluation Hardware}
+  \vspace{0.14cm}
+  {\firatabular\fontsize{9.2pt}{11.8pt}\selectfont\color{uetink}
+  \setlength{\tabcolsep}{10pt}
+  \renewcommand{\arraystretch}{1.48}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X r r r}
+    \uettoprule
+    \rowcolor{uetpanel}
+    \key{Dataset} & \key{Train} & \key{Valid} & \key{Test}\\
+    \uetmidrule
+    \textbf{SOTS-ITS / RESIDE ITS} (Synthetic indoor; Midterm) & 12,990 & 1,000 & 500\\
+    \textbf{SOTS-OTS / RESIDE OTS} (Synthetic outdoor; \skey{New}) & 303,950 & 10,000 & 500\\
+    \textbf{I-HAZE} (Real indoor; \skey{New}) & 25 & 5 & 5\\
+    \textbf{O-HAZE} (Real outdoor; \skey{New}) & 35 & 5 & 5\\
+    \uetbottomrule
+  \end{tabularx}}\par
+  \vspace{0.42cm}
+  \begin{uetcard}[colback=uetpanel,left=12pt,right=12pt,top=7pt,bottom=7pt]
+    \centering\fontsize{9.0pt}{11.5pt}\selectfont\color{uetnavy}
+    \textbf{Evaluation Hardware:}\quad x86\_64 \quad$|$\quad 12 CPU cores \quad$|$\quad \textbf{NVIDIA A100-SXM4-80GB}
+  \end{uetcard}
+\end{frame}
+
+% =============================================================================
+% Slide 8: Experiments — Training Configuration (Paper Table 2)
+% =============================================================================
+\begin{frame}{Training Configuration}
+  \vspace{0.12cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.485\textwidth}
+      \leadin{Optimization and Stability}\par
+      \vspace{0.12cm}
+      {\fontsize{8.4pt}{10.8pt}\selectfont\color{uetink}
+      \setlength{\tabcolsep}{5pt}
+      \renewcommand{\arraystretch}{1.44}
+      \begin{tabularx}{\linewidth}{>{\bfseries\raggedright\arraybackslash}p{2.35cm} >{\raggedright\arraybackslash}X}
+        \uettoprule
+        \rowcolor{uetpanel}
+        \key{Parameter} & \key{Setting}\\
+        \uetmidrule
+        Optimizer & AdamW ($\beta=(0.9, 0.999)$)\\
+        Weight decay & $10^{-5}$\\
+        Batch size & $1\times 2$ accum (effective 2)\\
+        Grad clipping & Global norm $= 1.0$\\
+        EMA decay & Increasing, up to $0.999$\\
+        Random seed & 2040\\
+        \uetbottomrule
+      \end{tabularx}}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \leadin{Schedule and Selection}\par
+      \vspace{0.12cm}
+      {\fontsize{8.4pt}{10.8pt}\selectfont\color{uetink}
+      \setlength{\tabcolsep}{5pt}
+      \renewcommand{\arraystretch}{1.44}
+      \begin{tabularx}{\linewidth}{>{\bfseries\raggedright\arraybackslash}p{2.25cm} >{\raggedright\arraybackslash}X}
+        \uettoprule
+        \rowcolor{uetpanel}
+        \key{Parameter} & \key{Setting}\\
+        \uetmidrule
+        LR schedule & Linear warmup + cosine decay\\
+        Warmup steps & $\min(200,\;\text{stage steps} / 10)$\\
+        Final LR & $\approx 2\%$ of peak LR per stage\\
+        Validation & Every 200 steps and stage end\\
+        Early stopping & Patience 8, reset per stage\\
+        Augmentation & Crop, flips, $90^\circ$ rotations\\
+        \uetbottomrule
+      \end{tabularx}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+% Slide 9: Results — SOTS-ITS (Paper Tables 3, 5, 6)
+% =============================================================================
+\section{Results}
+\begin{frame}{Results: SOTS-ITS (Synthetic Indoor)}
+  \vspace{0.04cm}
+  {\firatabular\fontsize{8.4pt}{10.6pt}\selectfont\color{uetink}
+  \setlength{\tabcolsep}{3.6pt}
+  \renewcommand{\arraystretch}{1.34}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X r r r r r r}
+    \uettoprule
+    \rowcolor{uetpanel}
+    \key{Method} & \key{PSNR (dB)} & \key{SSIM} & \key{FPS} & \key{QSS} & \key{Params (M)} & \key{FLOPs (G)}\\
+    \uetmidrule
+    DCP & 21.700 & 0.8915 & 7.8008 & 0.01774 & 0.000 & –\\
+    CAP & 22.760 & 0.8833 & 4.1056 & 0.01192 & 0.000 & –\\
+    GridDehazeNet & 32.210 & 0.9860 & 18.3750 & 0.47005 & \textbf{0.958} & 46.874\\
+    MB-TaylorFormer V2 & 35.610 & 0.9873 & 3.6658 & 0.20516 & 7.296 & 186.799\\
+    UDPNet & \textbf{37.540} & \textbf{0.9919} & 3.0700 & 0.26795 & 13.590 + 97.471 & 246.960 + 380.701\\
+    WDMamba & 30.310 & 0.9686 & 27.5926 & 0.45573 & 11.256 & 38.840\\
+    \uetmidrule
+    \rowcolor{uetaccentbg}
+    \textbf{LightWaveDehaze (ours)} & 29.727 & 0.9691 & \textbf{34.6280} & \textbf{0.50009} & 7.458 & \textbf{28.570}\\
+    \uetbottomrule
+  \end{tabularx}}\par
+  \vspace{0.24cm}
+  \takeaway{\skey{Targets met:} $\ge 25$~dB \cmark, $\ge 0.95$ \cmark, $>0.45$ \cmark; \textbf{+25.50\%} FPS, \textbf{+9.73\%} QSS (−0.583~dB vs.\ WDMamba).}\par
+\end{frame}
+
+% =============================================================================
+% Slide 10: Results — SOTS-OTS (Paper Tables 3, 5, 6)
+% =============================================================================
+\begin{frame}{Results: SOTS-OTS (Synthetic Outdoor)}
+  \vspace{0.04cm}
+  {\firatabular\fontsize{8.4pt}{10.6pt}\selectfont\color{uetink}
+  \setlength{\tabcolsep}{3.6pt}
+  \renewcommand{\arraystretch}{1.34}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X r r r r r r}
+    \uettoprule
+    \rowcolor{uetpanel}
+    \key{Method} & \key{PSNR (dB)} & \key{SSIM} & \key{FPS} & \key{QSS} & \key{Params (M)} & \key{FLOPs (G)}\\
+    \uetmidrule
+    DCP & 17.100 & 0.8623 & 8.1214 & 0.00641 & 0.000 & –\\
+    CAP & 21.440 & 0.9211 & 4.2621 & 0.00913 & 0.000 & –\\
+    GridDehazeNet & 31.470 & 0.9840 & 18.7870 & 0.40530 & \textbf{0.958} & 46.874\\
+    MB-TaylorFormer V2 & \textbf{35.390} & \textbf{0.9879} & 3.7802 & 0.20111 & 7.296 & 186.799\\
+    UDPNet & 35.260 & 0.9877 & 3.2085 & 0.16566 & 13.590 + 97.471 & 246.960 + 380.701\\
+    WDMamba & 32.350 & 0.9739 & 28.1226 & 0.74298 & 11.256 & 38.840\\
+    \uetmidrule
+    \rowcolor{uetaccentbg}
+    \textbf{LightWaveDehaze (ours)} & 31.550 & 0.9749 & \textbf{37.5800} & \textbf{0.82580} & 7.458 & \textbf{28.570}\\
+    \uetbottomrule
+  \end{tabularx}}\par
+  \vspace{0.24cm}
+  \takeaway{\skey{Throughput lead:} \textbf{+33.63\%} FPS and \textbf{+11.15\%} QSS vs.\ WDMamba; PSNR is 0.800~dB below WDMamba.}\par
+\end{frame}
+
+% =============================================================================
+% Slide 11: Results — I-HAZE (Paper Tables 4, 5, 6)
+% =============================================================================
+\begin{frame}{Results: I-HAZE (Real Indoor)}
+  \vspace{0.04cm}
+  {\firatabular\fontsize{8.4pt}{10.6pt}\selectfont\color{uetink}
+  \setlength{\tabcolsep}{3.6pt}
+  \renewcommand{\arraystretch}{1.34}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X r r r r r r}
+    \uettoprule
+    \rowcolor{uetpanel}
+    \key{Method} & \key{PSNR (dB)} & \key{SSIM} & \key{FPS} & \key{QSS} & \key{Params (M)} & \key{FLOPs (G)}\\
+    \uetmidrule
+    DCP & 11.500 & 0.5886 & 8.9836 & 0.00195 & 0.000 & –\\
+    CAP & 15.120 & 0.7348 & 4.7128 & 0.00236 & 0.000 & –\\
+    GridDehazeNet & 14.400 & 0.7230 & 19.8740 & 0.00842 & \textbf{0.958} & 46.874\\
+    MB-TaylorFormer V2 & 11.090 & 0.4775 & 4.4712 & 0.00088 & 7.296 & 186.799\\
+    UDPNet & 11.940 & 0.5247 & 4.2184 & 0.00101 & 13.590 + 97.471 & 246.960 + 380.701\\
+    WDMamba & 15.480 & 0.8078 & 32.4480 & 0.01762 & 11.256 & 38.840\\
+    \uetmidrule
+    \rowcolor{uetaccentbg}
+    \textbf{LightWaveDehaze (ours)} & \textbf{20.003} & \textbf{0.8137} & \textbf{42.5800} & \textbf{0.06553} & 7.458 & \textbf{28.570}\\
+    \uetbottomrule
+  \end{tabularx}}\par
+  \vspace{0.24cm}
+  \takeaway{\skey{Best on all metrics:} \textbf{+4.523~dB} PSNR, \textbf{+31.23\%} FPS, and \textbf{+271.81\%} QSS vs.\ WDMamba on this 5-image split.}\par
+\end{frame}
+
+% =============================================================================
+% Slide 12: Results — O-HAZE (Paper Tables 4, 5, 6)
+% =============================================================================
+\begin{frame}{Results: O-HAZE (Real Outdoor)}
+  \vspace{0.04cm}
+  {\firatabular\fontsize{8.4pt}{10.6pt}\selectfont\color{uetink}
+  \setlength{\tabcolsep}{3.6pt}
+  \renewcommand{\arraystretch}{1.34}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X r r r r r r}
+    \uettoprule
+    \rowcolor{uetpanel}
+    \key{Method} & \key{PSNR (dB)} & \key{SSIM} & \key{FPS} & \key{QSS} & \key{Params (M)} & \key{FLOPs (G)}\\
+    \uetmidrule
+    DCP & 14.300 & 0.5722 & 6.4763 & 0.00268 & 0.000 & –\\
+    CAP & 16.780 & 0.6511 & 3.9736 & 0.00291 & 0.000 & –\\
+    GridDehazeNet & 17.320 & 0.6630 & 15.2730 & 0.01267 & \textbf{0.958} & 46.874\\
+    MB-TaylorFormer V2 & 18.230 & 0.7552 & 3.6894 & 0.00377 & 7.296 & 186.799\\
+    UDPNet & 18.270 & 0.7540 & 3.2984 & 0.00341 & 13.590 + 97.471 & 246.960 + 380.701\\
+    WDMamba & 27.250 & 0.9078 & 16.2740 & 0.13287 & 11.256 & 38.840\\
+    \uetmidrule
+    \rowcolor{uetaccentbg}
+    \textbf{LightWaveDehaze (ours)} & \textbf{27.860} & \textbf{0.9113} & \textbf{17.3750} & \textbf{0.16325} & 7.458 & \textbf{28.570}\\
+    \uetbottomrule
+  \end{tabularx}}\par
+  \vspace{0.24cm}
+  \takeaway{\skey{Best on all metrics:} \textbf{+0.610~dB} PSNR, \textbf{+6.77\%} FPS, and \textbf{+22.87\%} QSS vs.\ WDMamba on this 5-image split.}\par
+\end{frame}
+
+% =============================================================================
+% Slide 13: Results — Direct Comparison with WDMamba (Paper Tables 5 & 6)
+% =============================================================================
+\begin{frame}{Direct Comparison with WDMamba}
+  \vspace{0.12cm}
+  {\firatabular\fontsize{8.6pt}{11.0pt}\selectfont\color{uetink}
+  \setlength{\tabcolsep}{4.0pt}
+  \renewcommand{\arraystretch}{1.44}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X r r r r r r}
+    \uettoprule
+    \rowcolor{uetpanel}
+    \key{Dataset} & \key{$\Delta$PSNR (dB)} & \key{$\Delta$SSIM} & \key{FPS Gain} & \key{QSS (WDM)} & \key{QSS (Ours)} & \key{QSS Gain}\\
+    \uetmidrule
+    \textbf{SOTS-ITS} (500 synth.) & −0.583 & +0.0005 & \textbf{+25.50\%} & 0.455735 & \textbf{0.500089} & \textbf{+9.73\%}\\
+    \textbf{SOTS-OTS} (500 synth.) & −0.800 & +0.0010 & \textbf{+33.63\%} & 0.742977 & \textbf{0.825803} & \textbf{+11.15\%}\\
+    \textbf{I-HAZE} (5 real) & \textbf{+4.523} & \textbf{+0.0059} & \textbf{+31.23\%} & 0.017624 & \textbf{0.065528} & \textbf{+271.81\%}\\
+    \textbf{O-HAZE} (5 real) & \textbf{+0.610} & \textbf{+0.0035} & \textbf{+6.77\%} & 0.132866 & \textbf{0.163247} & \textbf{+22.87\%}\\
+    \uetbottomrule
+  \end{tabularx}}\par
+  \vspace{0.34cm}
+  \begin{uetcard}[colback=uetpanel,left=10pt,right=10pt,top=7pt,bottom=7pt]
+    \centering\fontsize{8.5pt}{10.8pt}\selectfont\color{uetink}
+    \key{Cost vs.\ WDMamba:}\quad
+    \textbf{−33.74\%} Params (11.256M $\to$ 7.458M)\quad$|$\quad
+    \textbf{−26.44\%} FLOPs (38.840G $\to$ 28.570G)
+  \end{uetcard}
+\end{frame}
+
+% =============================================================================
+% Slide 14: Results — Quality-Throughput Pareto Overview (Paper Figure 2)
+% =============================================================================
+\begin{frame}{Quality--Throughput Trade-off}
+  \vspace{-0.12cm}
+  \centering
+  \input{figures/quality-speed-pareto.tex}
+\end{frame}
+
+% =============================================================================
+% Slide 15: Ablation 1 — Processing Stages (Paper Table 7)
+% =============================================================================
+\section{Ablations}
+\begin{frame}{Ablation 1: Processing Stages}
+  \vspace{0.42cm}
+  {\firatabular\fontsize{9.2pt}{11.8pt}\selectfont\color{uetink}
+  \setlength{\tabcolsep}{7pt}
+  \renewcommand{\arraystretch}{1.55}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X r r r r r}
+    \uettoprule
+    \rowcolor{uetpanel}
+    \key{Configuration} & \key{PSNR (dB)} & \key{SSIM} & \key{FPS} & \key{QSS} & \key{$\Delta$QSS}\\
+    \uetmidrule
+    LFRN + IWT only & 26.124 & 0.9499 & \textbf{51.240} & 0.32280 & −35.45\%\\
+    LFRN + DEN, no adapters & 29.312 & 0.9664 & 36.020 & 0.47278 & −5.46\%\\
+    \rowcolor{uetaccentbg}
+    \textbf{LFRN + DEN + Adapters}$^\dagger$ & \textbf{29.727} & \textbf{0.9691} & 34.628 & \textbf{0.50009} & \textbf{+0.00\%}\\
+    \uetbottomrule
+  \end{tabularx}}\par
+  \vspace{0.56cm}
+  \takeaway{\key{Takeaway:} Compact DEN recovers \textbf{+3.188~dB}; dual adapters add \textbf{+0.415~dB} for peak QSS (\textbf{0.50009}).}\par
+\end{frame}
+
+% =============================================================================
+% Slide 16: Ablation 2 — Input Domain (Paper Table 8)
+% =============================================================================
+\begin{frame}{Ablation 2: Input Domain (Wavelet vs.\ RGB)}
+  \vspace{0.58cm}
+  {\firatabular\fontsize{9.2pt}{11.8pt}\selectfont\color{uetink}
+  \setlength{\tabcolsep}{6.5pt}
+  \renewcommand{\arraystretch}{1.60}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X c r r r r r}
+    \uettoprule
+    \rowcolor{uetpanel}
+    \key{LFRN Input} & \key{Size} & \key{PSNR (dB)} & \key{SSIM} & \key{FPS} & \key{QSS} & \key{$\Delta$QSS}\\
+    \uetmidrule
+    \rowcolor{uetaccentbg}
+    \textbf{Haar LL subband}$^\dagger$ & $H/2{\times}W/2$ & 29.727 & 0.9691 & \textbf{34.628} & \textbf{0.50009} & \textbf{+0.00\%}\\
+    Direct RGB & $H{\times}W$ & \textbf{29.880} & \textbf{0.9698} & 12.850 & 0.19223 & −61.56\%\\
+    \uetbottomrule
+  \end{tabularx}}\par
+  \vspace{0.68cm}
+  \takeaway{\key{Takeaway:} Haar LL is \textbf{2.69$\times$ faster} for −0.153~dB (joint domain and $4\times$ spatial area reduction).}
+\end{frame}
+
+% =============================================================================
+% Slide 17: Ablation 3 — Token Mixer (Paper Table 9)
+% =============================================================================
+\begin{frame}{Ablation 3: Mamba vs.\ Self-Attention}
+  \vspace{0.54cm}
+  {\firatabular\fontsize{9.2pt}{11.8pt}\selectfont\color{uetink}
+  \setlength{\tabcolsep}{7pt}
+  \renewcommand{\arraystretch}{1.60}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X r r r r r}
+    \uettoprule
+    \rowcolor{uetpanel}
+    \key{LFRN Token Mixer} & \key{PSNR (dB)} & \key{SSIM} & \key{FPS} & \key{QSS} & \key{$\Delta$QSS}\\
+    \uetmidrule
+    \rowcolor{uetaccentbg}
+    \textbf{Mamba (LFSSBlock)}$^\dagger$ & 29.727 & 0.9691 & \textbf{34.628} & \textbf{0.50009} & \textbf{+0.00\%}\\
+    Global spatial MHSA & \textbf{31.274} & \textbf{0.9702} & 14.900 & 0.30726 & −38.56\%\\
+    \uetbottomrule
+  \end{tabularx}}\par
+  \vspace{0.60cm}
+  \takeaway{\key{Takeaway:} Mamba is \textbf{2.32$\times$ faster} with higher QSS; quadratic global MHSA gains +1.547~dB at 14.900~FPS.}\par
+\end{frame}
+
+% =============================================================================
+% Slide 18: Ablation 4 — LFRN Depth (Paper Table 10)
+% =============================================================================
+\begin{frame}{Ablation 4: LFRN Depth}
+  \vspace{0.42cm}
+  {\firatabular\fontsize{9.2pt}{11.8pt}\selectfont\color{uetink}
+  \setlength{\tabcolsep}{6.5pt}
+  \renewcommand{\arraystretch}{1.55}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X r r r r r r}
+    \uettoprule
+    \rowcolor{uetpanel}
+    \key{Stage Config} & \key{LFSSBlocks} & \key{PSNR (dB)} & \key{SSIM} & \key{FPS} & \key{QSS} & \key{$\Delta$QSS}\\
+    \uetmidrule
+    {[}1, 1, 1, 2{]} & 11 & 28.840 & 0.9635 & \textbf{40.200} & 0.47331 & −5.35\%\\
+    \rowcolor{uetaccentbg}
+    \textbf{[1, 2, 2, 4]}$^\dagger$ & \textbf{19} & 29.727 & 0.9691 & 34.628 & \textbf{0.50009} & \textbf{+0.00\%}\\
+    {[}2, 3, 3, 6{]} & 30 & \textbf{30.110} & \textbf{0.9714} & 25.450 & 0.40143 & −19.73\%\\
+    \uetbottomrule
+  \end{tabularx}}\par
+  \vspace{0.52cm}
+  \takeaway{\key{Takeaway:} \textbf{19 LFSSBlocks} maximizes QSS; scaling to 30 blocks adds +0.383~dB but cuts QSS by 19.73\%.}\par
+\end{frame}
+
+% =============================================================================
+% Slide 19: Ablation 5 — DEN Depth (Paper Table 11)
+% =============================================================================
+\begin{frame}{Ablation 5: DEN Depth}
+  \vspace{0.40cm}
+  {\firatabular\fontsize{8.8pt}{11.4pt}\selectfont\color{uetink}
+  \setlength{\tabcolsep}{5.5pt}
+  \renewcommand{\arraystretch}{1.55}
+  \begin{tabularx}{\textwidth}{>{\centering\arraybackslash}X r r r r r r r}
+    \uettoprule
+    \rowcolor{uetpanel}
+    \key{U-Blks/Grp} & \key{Params (M)} & \key{GFLOPs} & \key{PSNR} & \key{SSIM} & \key{FPS} & \key{QSS} & \key{$\Delta$QSS}\\
+    \uetmidrule
+    1 & \textbf{6.507} & \textbf{18.91} & 28.376 & 0.9668 & \textbf{37.180} & 0.39340 & −21.33\%\\
+    \rowcolor{uetaccentbg}
+    \textbf{2}$^\dagger$ & 7.458 & 28.57 & 29.727 & 0.9691 & 34.628 & \textbf{0.50009} & \textbf{+0.00\%}\\
+    4 & 9.359 & 47.89 & \textbf{29.893} & \textbf{0.9700} & 23.460 & 0.35200 & −29.61\%\\
+    \uetbottomrule
+  \end{tabularx}}\par
+  \vspace{0.48cm}
+  \takeaway{\key{Takeaway:} \textbf{2 U-Blocks/group} maximizes QSS; 1 block cuts −33.81\% FLOPs for only +7.37\% FPS (−1.351~dB).}\par
+\end{frame}
+
+% =============================================================================
+% Slide 20: Ablation 6 — Residual Adapters (Paper Table 12)
+% =============================================================================
+\begin{frame}{Ablation 6: Residual Adapters}
+  \vspace{0.34cm}
+  {\firatabular\fontsize{9.0pt}{11.4pt}\selectfont\color{uetink}
+  \setlength{\tabcolsep}{6.5pt}
+  \renewcommand{\arraystretch}{1.50}
+  \begin{tabularx}{\textwidth}{>{\centering\arraybackslash}X >{\centering\arraybackslash}X r r r r r}
+    \uettoprule
+    \rowcolor{uetpanel}
+    \key{FeatureAdapter} & \key{DetailAdapter} & \key{PSNR (dB)} & \key{SSIM} & \key{FPS} & \key{QSS} & \key{$\Delta$QSS}\\
+    \uetmidrule
+    No & No & 29.312 & 0.9664 & \textbf{36.020} & 0.47278 & −5.46\%\\
+    Yes & No & 29.583 & 0.9680 & 35.110 & 0.49051 & −1.91\%\\
+    No & Yes & 29.446 & 0.9672 & 35.720 & 0.48354 & −3.31\%\\
+    \rowcolor{uetaccentbg}
+    \textbf{Yes}$^\dagger$ & \textbf{Yes} & \textbf{29.727} & \textbf{0.9691} & 34.628 & \textbf{0.50009} & \textbf{+0.00\%}\\
+    \uetbottomrule
+  \end{tabularx}}\par
+  \vspace{0.46cm}
+  \takeaway{\key{Takeaway:} FeatureAdapter (+0.271~dB) and DetailAdapter (+0.134~dB) each help alone; together they add \textbf{+0.415~dB} at 34.628~FPS.}
+\end{frame}
+
+% =============================================================================
+% Slide 21: Ablation 7 — Fourier Branch in FEM (Paper Table 13)
+% =============================================================================
+\begin{frame}{Ablation 7: Fourier Branch in FEM}
+  \vspace{0.58cm}
+  {\firatabular\fontsize{9.2pt}{11.8pt}\selectfont\color{uetink}
+  \setlength{\tabcolsep}{7pt}
+  \renewcommand{\arraystretch}{1.60}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X r r r r r}
+    \uettoprule
+    \rowcolor{uetpanel}
+    \key{FEM Configuration} & \key{PSNR (dB)} & \key{SSIM} & \key{FPS} & \key{QSS} & \key{$\Delta$QSS}\\
+    \uetmidrule
+    Spatial only & 29.438 & 0.9673 & \textbf{36.160} & 0.48859 & −2.30\%\\
+    \rowcolor{uetaccentbg}
+    \textbf{Spatial + Fourier (FFT)}$^\dagger$ & \textbf{29.727} & \textbf{0.9691} & 34.628 & \textbf{0.50009} & \textbf{+0.00\%}\\
+    \uetbottomrule
+  \end{tabularx}}\par
+  \vspace{0.68cm}
+  \takeaway{\key{Takeaway:} Adding FFT inside DEN yields \textbf{+0.289~dB} for −1.532~FPS (Haar DWT/IWT remain active in both).}
+\end{frame}
+
+% =============================================================================
+% Slide 22: Ablation 8 — Loss Function (Paper Table 14 + Chart)
+% =============================================================================
+\begin{frame}{Ablation 8: Composite Loss Terms}
+  \vspace{0.24cm}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.495\textwidth}
+      {\firatabular\fontsize{7.7pt}{9.6pt}\selectfont\color{uetink}
+      \setlength{\tabcolsep}{2.4pt}
+      \renewcommand{\arraystretch}{1.46}
+      \begin{tabularx}{\linewidth}{>{\centering\arraybackslash}X >{\centering\arraybackslash}X r r r r}
+        \uettoprule
+        \rowcolor{uetpanel}
+        \key{0.02\,$\symbfcal{L}_{\mathbf{1}}$} & \key{0.01\,$\symbfcal{L}_{\mathbf{edge}}$} & \key{PSNR} & \key{SSIM} & \key{QSS} & \key{$\Delta$QSS}\\
+        \uetmidrule
+        No & No & 29.408 & 0.9667 & 0.46467 & −7.08\%\\
+        Yes & No & 29.526 & 0.9675 & 0.47747 & −4.52\%\\
+        No & Yes & 29.614 & 0.9686 & 0.48724 & −2.57\%\\
+        \rowcolor{uetaccentbg}
+        \textbf{Yes}$^\dagger$ & \textbf{Yes} & \textbf{29.727} & \textbf{0.9691} & \textbf{0.50009} & \textbf{+0.00\%}\\
+        \uetbottomrule
+      \end{tabularx}}
+    \end{column}
+    \begin{column}{0.475\textwidth}
+      \centering
+      \input{figures/loss-ablation-chart.tex}
+    \end{column}
+  \end{columns}
+  \vspace{0.46cm}
+  \takeaway{\skey{Zero-cost gain:} Full loss lifts PSNR by \textbf{+0.319~dB} (+7.62\% QSS) at identical \textbf{34.628~FPS}.}
+\end{frame}
+
+% =============================================================================
+% Slide 23: Conclusion, Limitations, and Future Work
+% =============================================================================
+\section{Conclusion}
+\begin{frame}{Conclusion and Future Work}
+  \vspace{0.10cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.485\textwidth}
+      \begin{eqcard}[uetnavy]{Key Results}{s24cards}
+        \raggedright\small
+        \begin{itemize}
+          \setlength{\itemsep}{0.18cm}
+          \item \key{Lighter cost:} \textbf{−33.74\%} params (7.458M), \textbf{−26.44\%} FLOPs vs.\ WDMamba.
+          \item \skey{Highest QSS:} Faster on all 4 sets (\textbf{+6.77\%--33.63\%}); all targets met.
+          \item \key{Validated choices:} 8 ablations confirm Haar LL, Mamba, 2-block DEN, adapters, FFT, and loss.
+        \end{itemize}
+      \end{eqcard}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \begin{eqcard}[uetnavysoft]{Limitations and Future Work}{s24cards}
+        \raggedright\small
+        \begin{itemize}
+          \setlength{\itemsep}{0.18cm}
+          \item \skey{Hardware scope:} A100 FPS does not guarantee edge speed; profile full camera pipelines next.
+          \item \key{Benchmark limits:} Real-haze test splits have only 5 images; synthetic PSNR trails heavy models.
+          \item \key{Next steps:} Add multi-seed variance, visual crops, video stability, and detection evaluation.
+        \end{itemize}
+      \end{eqcard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+% Slide 24: Closing Slide (identical to Midterm Slide 15)
+% =============================================================================
+\begin{frame}[c]
+  \centering
+  {\fontsize{26pt}{32pt}\selectfont\bfseries\color{uetnavy}Thank You\par}
+  \vspace{0.28cm}
+  {\color{uetnavy!55}\rule{2.0cm}{0.9pt}}\par
+  \vspace{0.28cm}
+  {\fontsize{11pt}{14pt}\selectfont\color{uetmuted}Questions and Discussion\par}
+\end{frame}
+
+% =============================================================================
+% Backup / Appendix Slides (Paper Appendix A / Ref Slides 30-31)
+% =============================================================================
+\appendix
+\section{Backup}
+
+% Backup Slide 1 (PDF page 25): SOTS-ITS Training Curves — PSNR & SSIM
+\begin{frame}{Backup: SOTS-ITS Training Curves (PSNR and SSIM)}
+  \centering
+  \vspace{-0.10cm}
+  \includegraphics[width=0.90\textwidth,height=2.66cm,keepaspectratio]{assets/curve-psnr.png}\par
+  \vspace{0.10cm}
+  \includegraphics[width=0.90\textwidth,height=2.66cm,keepaspectratio]{assets/curve-ssim.png}\par
+\end{frame}
+
+% Backup Slide 2 (PDF page 26): SOTS-ITS Training Curve — MSE Component
+\begin{frame}{Backup: SOTS-ITS Training Curve (MSE Component)}
+  \centering
+  \vspace{0.06cm}
+  \includegraphics[width=0.94\textwidth,height=3.76cm,keepaspectratio]{assets/curve-mse.png}\par
+  \vspace{0.02cm}
+  {\fontsize{8.2pt}{9.6pt}\selectfont\color{uetink}Epoch}\par
+  \vspace{0.24cm}
+  \takeaway{\key{Optimization note:} Plots the $\mathcal{L}_{\mathrm{MSE}}$ component only (stabilizing near $\mathbf{10^{-3}}$), not the full objective $\mathcal{L}_{\mathrm{sup}}$.}\par
+\end{frame}
+
+\end{document}
