@@ -91,28 +91,6 @@
 \newcommand{\uetmidrule}{\arrayrulecolor{uetrule}\midrule}
 \newcommand{\uetbottomrule}{\arrayrulecolor{uetnavy}\bottomrule\arrayrulecolor{uetrule}}
 
-% Seamless equal-height card matching beamerthemeUET block rhythm
-\newenvironment{eqcard}[3][uetnavy]{%
-  \begin{tcolorbox}[
-    enhanced,
-    colback=uetpanel,
-    colframe=uetrule,
-    boxrule=0.45pt,
-    borderline west={2.2pt}{0pt}{#1},
-    arc=1.5pt,
-    title={#2},
-    attach title to upper={\par\vspace{5pt}},
-    coltitle=#1,
-    fonttitle=\fontsize{9.4pt}{11.4pt}\selectfont\bfseries,
-    left=10pt, right=10pt, top=7.5pt, bottom=8pt,
-    boxsep=0pt,
-    before skip=0pt, after skip=0pt,
-    equal height group=#3
-  ]%
-}{%
-  \end{tcolorbox}%
-}
-
 \hypersetup{
   pdftitle={LIGHT WAVE DEHAZE — Final Presentation},
   pdfauthor={Lương Duy Quân, Lê Minh Sơn, Nguyễn Khánh Việt},
@@ -128,7 +106,6 @@
 \newcommand{\key}[1]{\textbf{\color{uetnavy}#1}}
 \newcommand{\skey}[1]{\textbf{\color{uetnavysoft}#1}}
 \newcommand{\leadin}[1]{{\fontsize{9.4pt}{11.6pt}\selectfont\uetmedium\color{uetnavy}#1\strut}}
-\newcommand{\takeaway}[1]{{\fontsize{8.8pt}{11.2pt}\selectfont\color{uetink}#1}}
 \newcommand{\foot}[1]{{\fontsize{7.3pt}{9.2pt}\selectfont\color{uetmuted}#1}}
 
 \begin{document}
@@ -148,8 +125,6 @@
   \centering
   \vspace{-0.08cm}
   \includegraphics[width=0.88\textwidth,height=4.88cm,keepaspectratio]{assets/swap-experiment.png}\par
-  \vspace{0.14cm}
-  \takeaway{\key{Observation:} Swapping low-frequency $L$ transfers haze; retained high frequencies still contain degradation and need Stage~2 refinement.}\par
 \end{frame}
 
 % =============================================================================
@@ -290,8 +265,6 @@
     \textbf{LightWaveDehaze (ours)} & 29.727 & 0.9691 & \textbf{34.6280} & \textbf{0.50009} & 7.458 & \textbf{28.570}\\
     \uetbottomrule
   \end{tabularx}}\par
-  \vspace{0.24cm}
-  \takeaway{\skey{Targets met:} $\ge 25$~dB \cmark, $\ge 0.95$ \cmark, $>0.45$ \cmark; \textbf{+25.50\%} FPS, \textbf{+9.73\%} QSS (−0.583~dB vs.\ WDMamba).}\par
 \end{frame}
 
 % =============================================================================
@@ -318,8 +291,6 @@
     \textbf{LightWaveDehaze (ours)} & 31.550 & 0.9749 & \textbf{37.5800} & \textbf{0.82580} & 7.458 & \textbf{28.570}\\
     \uetbottomrule
   \end{tabularx}}\par
-  \vspace{0.24cm}
-  \takeaway{\skey{Throughput lead:} \textbf{+33.63\%} FPS and \textbf{+11.15\%} QSS vs.\ WDMamba; PSNR is 0.800~dB below WDMamba.}\par
 \end{frame}
 
 % =============================================================================
@@ -346,8 +317,6 @@
     \textbf{LightWaveDehaze (ours)} & \textbf{20.003} & \textbf{0.8137} & \textbf{42.5800} & \textbf{0.06553} & 7.458 & \textbf{28.570}\\
     \uetbottomrule
   \end{tabularx}}\par
-  \vspace{0.24cm}
-  \takeaway{\skey{Best on all metrics:} \textbf{+4.523~dB} PSNR, \textbf{+31.23\%} FPS, and \textbf{+271.81\%} QSS vs.\ WDMamba on this 5-image split.}\par
 \end{frame}
 
 % =============================================================================
@@ -374,8 +343,6 @@
     \textbf{LightWaveDehaze (ours)} & \textbf{27.860} & \textbf{0.9113} & \textbf{17.3750} & \textbf{0.16325} & 7.458 & \textbf{28.570}\\
     \uetbottomrule
   \end{tabularx}}\par
-  \vspace{0.24cm}
-  \takeaway{\skey{Best on all metrics:} \textbf{+0.610~dB} PSNR, \textbf{+6.77\%} FPS, and \textbf{+22.87\%} QSS vs.\ WDMamba on this 5-image split.}\par
 \end{frame}
 
 % =============================================================================
@@ -397,13 +364,6 @@
     \textbf{O-HAZE} (5 real) & \textbf{+0.610} & \textbf{+0.0035} & \textbf{+6.77\%} & 0.132866 & \textbf{0.163247} & \textbf{+22.87\%}\\
     \uetbottomrule
   \end{tabularx}}\par
-  \vspace{0.34cm}
-  \begin{uetcard}[colback=uetpanel,left=10pt,right=10pt,top=7pt,bottom=7pt]
-    \centering\fontsize{8.5pt}{10.8pt}\selectfont\color{uetink}
-    \key{Cost vs.\ WDMamba:}\quad
-    \textbf{−33.74\%} Params (11.256M $\to$ 7.458M)\quad$|$\quad
-    \textbf{−26.44\%} FLOPs (38.840G $\to$ 28.570G)
-  \end{uetcard}
 \end{frame}
 
 % =============================================================================
@@ -435,8 +395,6 @@
     \textbf{LFRN + DEN + Adapters}$^\dagger$ & \textbf{29.727} & \textbf{0.9691} & 34.628 & \textbf{0.50009} & \textbf{+0.00\%}\\
     \uetbottomrule
   \end{tabularx}}\par
-  \vspace{0.56cm}
-  \takeaway{\key{Takeaway:} Compact DEN recovers \textbf{+3.188~dB}; dual adapters add \textbf{+0.415~dB} for peak QSS (\textbf{0.50009}).}\par
 \end{frame}
 
 % =============================================================================
@@ -457,8 +415,6 @@
     Direct RGB & $H{\times}W$ & \textbf{29.880} & \textbf{0.9698} & 12.850 & 0.19223 & −61.56\%\\
     \uetbottomrule
   \end{tabularx}}\par
-  \vspace{0.68cm}
-  \takeaway{\key{Takeaway:} Haar LL is \textbf{2.69$\times$ faster} for −0.153~dB (joint domain and $4\times$ spatial area reduction).}
 \end{frame}
 
 % =============================================================================
@@ -479,8 +435,6 @@
     Global spatial MHSA & \textbf{31.274} & \textbf{0.9702} & 14.900 & 0.30726 & −38.56\%\\
     \uetbottomrule
   \end{tabularx}}\par
-  \vspace{0.60cm}
-  \takeaway{\key{Takeaway:} Mamba is \textbf{2.32$\times$ faster} with higher QSS; quadratic global MHSA gains +1.547~dB at 14.900~FPS.}\par
 \end{frame}
 
 % =============================================================================
@@ -502,8 +456,6 @@
     {[}2, 3, 3, 6{]} & 30 & \textbf{30.110} & \textbf{0.9714} & 25.450 & 0.40143 & −19.73\%\\
     \uetbottomrule
   \end{tabularx}}\par
-  \vspace{0.52cm}
-  \takeaway{\key{Takeaway:} \textbf{19 LFSSBlocks} maximizes QSS; scaling to 30 blocks adds +0.383~dB but cuts QSS by 19.73\%.}\par
 \end{frame}
 
 % =============================================================================
@@ -525,8 +477,6 @@
     4 & 9.359 & 47.89 & \textbf{29.893} & \textbf{0.9700} & 23.460 & 0.35200 & −29.61\%\\
     \uetbottomrule
   \end{tabularx}}\par
-  \vspace{0.48cm}
-  \takeaway{\key{Takeaway:} \textbf{2 U-Blocks/group} maximizes QSS; 1 block cuts −33.81\% FLOPs for only +7.37\% FPS (−1.351~dB).}\par
 \end{frame}
 
 % =============================================================================
@@ -549,8 +499,6 @@
     \textbf{Yes}$^\dagger$ & \textbf{Yes} & \textbf{29.727} & \textbf{0.9691} & 34.628 & \textbf{0.50009} & \textbf{+0.00\%}\\
     \uetbottomrule
   \end{tabularx}}\par
-  \vspace{0.46cm}
-  \takeaway{\key{Takeaway:} FeatureAdapter (+0.271~dB) and DetailAdapter (+0.134~dB) each help alone; together they add \textbf{+0.415~dB} at 34.628~FPS.}
 \end{frame}
 
 % =============================================================================
@@ -571,8 +519,6 @@
     \textbf{Spatial + Fourier (FFT)}$^\dagger$ & \textbf{29.727} & \textbf{0.9691} & 34.628 & \textbf{0.50009} & \textbf{+0.00\%}\\
     \uetbottomrule
   \end{tabularx}}\par
-  \vspace{0.68cm}
-  \takeaway{\key{Takeaway:} Adding FFT inside DEN yields \textbf{+0.289~dB} for −1.532~FPS (Haar DWT/IWT remain active in both).}
 \end{frame}
 
 % =============================================================================
@@ -603,40 +549,23 @@
       \input{figures/loss-ablation-chart.tex}
     \end{column}
   \end{columns}
-  \vspace{0.46cm}
-  \takeaway{\skey{Zero-cost gain:} Full loss lifts PSNR by \textbf{+0.319~dB} (+7.62\% QSS) at identical \textbf{34.628~FPS}.}
 \end{frame}
 
 % =============================================================================
-% Slide 23: Conclusion, Limitations, and Future Work
+% Slide 23: Conclusion
 % =============================================================================
 \section{Conclusion}
-\begin{frame}{Conclusion and Future Work}
-  \vspace{0.10cm}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.485\textwidth}
-      \begin{eqcard}[uetnavy]{Key Results}{s24cards}
-        \raggedright\small
-        \begin{itemize}
-          \setlength{\itemsep}{0.18cm}
-          \item \key{Lighter cost:} \textbf{−33.74\%} params (7.458M), \textbf{−26.44\%} FLOPs vs.\ WDMamba.
-          \item \skey{Highest QSS:} Faster on all 4 sets (\textbf{+6.77\%--33.63\%}); all targets met.
-          \item \key{Validated choices:} 8 ablations confirm Haar LL, Mamba, 2-block DEN, adapters, FFT, and loss.
-        \end{itemize}
-      \end{eqcard}
-    \end{column}
-    \begin{column}{0.485\textwidth}
-      \begin{eqcard}[uetnavysoft]{Limitations and Future Work}{s24cards}
-        \raggedright\small
-        \begin{itemize}
-          \setlength{\itemsep}{0.18cm}
-          \item \skey{Hardware scope:} A100 FPS does not guarantee edge speed; profile full camera pipelines next.
-          \item \key{Benchmark limits:} Real-haze test splits have only 5 images; synthetic PSNR trails heavy models.
-          \item \key{Next steps:} Add multi-seed variance, visual crops, video stability, and detection evaluation.
-        \end{itemize}
-      \end{eqcard}
-    \end{column}
-  \end{columns}
+\begin{frame}{Conclusion}
+  \begin{uetcard}[colback=uetpanel,borderline west={2.2pt}{0pt}{uetnavy},left=10pt,right=12pt,top=9pt,bottom=9pt]
+    \raggedright
+    \fontsize{10.0pt}{13.0pt}\selectfont
+    \begin{itemize}
+      \setlength{\itemsep}{0.28cm}
+      \item \key{LightWaveDehaze} combines Wavelet--Mamba, compact DEN, and two residual adapters. Training uses MSE, $L_1$, and edge loss.
+      \item \key{Compared with WDMamba}, it used \textbf{33.74\% fewer parameters} and \textbf{26.44\% fewer GFLOPs} and ran \textbf{6.77\%--33.63\% faster} on A100. SSIM rose on all four datasets. PSNR rose on real haze and fell on synthetic haze.
+      \item \key{On SOTS-ITS}, adding both adapters raised PSNR from \textbf{29.312 to 29.727~dB} and lowered throughput from \textbf{36.020 to 34.628~FPS}.
+    \end{itemize}
+  \end{uetcard}
 \end{frame}
 
 % =============================================================================
@@ -673,8 +602,6 @@
   \includegraphics[width=0.94\textwidth,height=3.76cm,keepaspectratio]{assets/curve-mse.png}\par
   \vspace{0.02cm}
   {\fontsize{8.2pt}{9.6pt}\selectfont\color{uetink}Epoch}\par
-  \vspace{0.24cm}
-  \takeaway{\key{Optimization note:} Plots the $\mathcal{L}_{\mathrm{MSE}}$ component only (stabilizing near $\mathbf{10^{-3}}$), not the full objective $\mathcal{L}_{\mathrm{sup}}$.}\par
 \end{frame}
 
 \end{document}

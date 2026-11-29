@@ -16,9 +16,10 @@
   },
   modst2/.style={
     draw=uetnavysoft, line width=0.98pt, fill=white,
-    align=center, inner sep=3pt, text=uetnavydeep,
-    font=\fontsize{7.1pt}{8.5pt}\selectfont\bfseries
+    align=center, inner xsep=2.25pt, inner ysep=1.4pt, text=uetnavydeep,
+    font=\fontsize{6.6pt}{8.0pt}\selectfont\bfseries
   },
+  refineflow/.style={flow, -{Stealth[length=1.12mm, width=0.88mm]}},
   imgbox/.style={draw=uetrule, line width=0.55pt, inner sep=0pt, outer sep=0pt},
   lbl/.style={font=\fontsize{6.8pt}{8.0pt}\selectfont\bfseries, text=uetnavy, inner sep=1pt}
 ]
@@ -57,9 +58,10 @@
   \node[modhi, text width=1.54cm, minimum height=0.98cm] (lfrn) at (5.30, 0.65)
     {LFRN\\[1.5pt]{\normalfont\fontsize{6.3pt}{7.4pt}\selectfont Mamba\\19 LFSSBlocks}};
 
-  \node[lbl] at (7.08, 1.38) {Restored $\widehat{L}$};
-  \node[imgbox] (llhat) at (7.08, 0.65)
-    {\includegraphics[width=0.94cm,height=0.98cm,keepaspectratio]{assets/subband-ll-restored.png}};
+  % Restored LL illustration from the overall architecture on reference slide 9.
+  \node[lbl] at (7.18, 1.38) {Restored $\widehat{L}$};
+  \node[imgbox] (llhat) at (7.18, 0.65)
+    {\includegraphics[width=1.08cm,height=1.10cm,keepaspectratio]{assets/subband-ll-restored.png}};
 
   % Bottom branch: Retained High-Frequency Subbands (LH, HL, HH) [3.04 .. 6.42]
   \fill[white] (3.04, -2.04) rectangle (6.42, -0.24);
@@ -71,41 +73,48 @@
   \node[imgbox] at (4.73, -1.04) {\includegraphics[width=0.80cm,height=0.84cm,keepaspectratio]{assets/subband-hl.png}};
   \node[imgbox] at (5.84, -1.04) {\includegraphics[width=0.80cm,height=0.84cm,keepaspectratio]{assets/subband-hh.png}};
   \node[font=\fontsize{5.9pt}{7.0pt}\selectfont, text=uetmuted]
-    at (4.73, -1.78) {High-frequency bypass};
+    at (4.73, -1.78) {Remaining subbands};
 
   % Haar IWT vertical block
   \node[mod, minimum width=0.72cm, minimum height=3.15cm] (iwt) at (8.56, -0.20)
     {Haar\\[2pt]IWT};
 
-  % Compact DEN with FeatureAdapters estimates Q; DetailAdapter adds an RGB residual.
-  \node[lbl, text=uetnavysoft] at (9.86, 0.64) {Coarse $I_0$};
-  \node[imgbox] (i0) at (9.86, -0.20)
-    {\includegraphics[width=0.92cm,keepaspectratio]{assets/coarse-i0.png}};
+  % Stage 2 reads downward, with the RGB estimate Q bypassing DetailAdapter.
+  \coordinate (stage2-axis) at (11.66, 0);
+  \node[imgbox] (i0) at (stage2-axis |- 0, 1.43)
+    {\includegraphics[height=0.66cm]{assets/coarse-i0.png}};
+  \node[lbl, text=uetnavysoft, anchor=west] at ([xshift=3pt]i0.east) {Coarse $I_0$};
 
-  \node[modst2, minimum width=1.86cm, minimum height=2.40cm, text width=1.74cm] (den) at (11.62, -0.20)
+  \node[modst2, minimum width=2.05cm, minimum height=0.60cm] (den) at (stage2-axis |- 0, 0.62)
     {Compact DEN\\[1.5pt]
-     {\normalfont\fontsize{5.8pt}{7.0pt}\selectfont +\,\mbox{FeatureAdapters}\\RGB estimate $Q$}\\[3pt]
-     {\color{uetrule}\rule{1.38cm}{0.45pt}}\\[3pt]
-     DetailAdapter\\[1.5pt]
+     {\normalfont\fontsize{5.6pt}{6.9pt}\selectfont +\,FeatureAdapters}};
+  \node[modst2, minimum width=2.05cm, minimum height=0.60cm] (detail) at (stage2-axis |- 0, -0.26)
+    {DetailAdapter\\[1.5pt]
      {\normalfont\fontsize{5.8pt}{7.0pt}\selectfont RGB residual}};
+  \node[modst2, circle, minimum size=0.29cm, inner sep=0pt] (rgb-sum) at (stage2-axis |- 0, -0.88) {$+$};
+  \coordinate (qtap) at (stage2-axis |- 0, 0.18);
+  \coordinate (q-bend) at (13.14, 0 |- qtap);
+  \node[font=\fontsize{6.4pt}{7.6pt}\selectfont, text=uetnavysoft, anchor=south east, inner sep=0pt]
+    at ([xshift=-1pt,yshift=2pt]q-bend) {$Q$};
+  \node[imgbox] (out) at (stage2-axis |- 0, -1.54)
+    {\includegraphics[height=0.66cm]{assets/overview-restored-output.png}};
+  \node[lbl, anchor=west] at ([xshift=3pt]out.east) {Output $Y$};
   \node[font=\fontsize{6.4pt}{7.6pt}\selectfont, text=uetnavysoft]
-    at (11.62, -1.75) {$Y = Q + \mathrm{DetailAdapter}(Q)$};
+    at (11.76, -2.10) {$Y = Q + \mathrm{DetailAdapter}(Q)$};
 
-  \fill[white] (12.90, -0.98) rectangle (14.12, 0.72);
-  \draw[uetrule, line width=0.60pt] (12.90, -0.98) rectangle (14.12, 0.72);
-  \node[lbl] at (13.51, 0.50) {Output $Y$};
-  \node[imgbox] (out) at (13.51, -0.24)
-    {\includegraphics[width=1.04cm,keepaspectratio]{assets/overview-restored-output.png}};
-
-  % Anchor-to-anchor connectors (every horizontal shaft >= 3.5 mm)
+  % Anchor-to-anchor connectors
   \draw[flow]   (1.50, -0.20) -- (dwt.west);
   \draw[flow]   (dwt.east |- ll.center) -- (ll.west);
   \draw[bypass] (dwt.east |- 0, -1.04)  -- (3.04, -1.04);
   \draw[flow]   (ll.east)    -- (lfrn.west);
   \draw[flow]   (lfrn.east)  -- (llhat.west);
   \draw[flow]   (llhat.east) -- (iwt.west |- llhat.center);
-  \draw[bypass] (6.42, -1.04) -- node[above=2pt, font=\fontsize{6.6pt}{7.6pt}\selectfont, text=uetnavysoft] {$H_1, H_2, H_3$} (iwt.west |- 0, -1.04);
-  \draw[flow]   (iwt.east) -- (i0.west);
-  \draw[flow]   (i0.east)  -- (den.west);
-  \draw[flow]   (den.east) -- (12.90, -0.20);
+  \draw[bypass] (6.42, -1.04) -- (iwt.west |- 0, -1.04);
+  \draw[flow]       (iwt.east) -- (9.75, 0 |- iwt.east) |- (i0.west);
+  \draw[refineflow] (i0.south) -- (den.north);
+  \draw[refineflow] (den.south) -- (detail.north);
+  \draw[bypass]     (qtap) -- (q-bend) |- (rgb-sum.east);
+  \fill[uetnavysoft] (qtap) circle (1.12pt);
+  \draw[refineflow] (detail.south) -- (rgb-sum.north);
+  \draw[refineflow] (rgb-sum.south) -- (out.north);
 \end{tikzpicture}

@@ -1,110 +1,115 @@
-% Compact DEN and residual adapters (LightWaveDehaze Sec. 3.4).
-% Detailed FEM routing and weighted fusion follow WDMamba's DENet.forward.
+% Compact DEN follows the report layout and uses the deck's UET colors.
+\begingroup
+\fontspec{TeX Gyre Termes}
 \begin{tikzpicture}[
   x=1cm, y=1cm,
-  flow/.style={draw=uetnavydeep, line width=0.92pt, -{Stealth[length=1.45mm, width=1.05mm]}},
-  branch/.style={draw=uetnavysoft, line width=0.80pt, -{Stealth[length=1.25mm, width=0.92mm]}},
+  flow/.style={draw=uetnavydeep, line width=0.88pt, -{Stealth[length=1.18mm, width=0.90mm]}},
+  branch/.style={draw=uetnavysoft, line width=0.72pt, -{Stealth[length=1.07mm, width=0.82mm]}},
+  leader/.style={draw=uetnavysoft!32, line width=0.52pt},
+  panel/.style={dashed, line width=0.62pt},
   box/.style={
-    draw=uetnavy, line width=0.88pt, fill=white,
-    align=center, inner sep=2pt, text=uetnavydeep,
-    font=\fontsize{7.0pt}{8.4pt}\selectfont\bfseries
+    draw=uetnavysoft, line width=0.75pt, fill=white,
+    align=center, inner sep=1.5pt, text=uetink,
+    font=\fontsize{7.0pt}{8.0pt}\selectfont\bfseries
   },
-  refinement/.style={box, fill=uetpanel, minimum width=1.43cm, minimum height=1.06cm},
-  fem/.style={
-    box, fill=uetpanel, minimum width=0.72cm, minimum height=0.32cm,
-    inner sep=1pt, font=\fontsize{6.1pt}{7.2pt}\selectfont\bfseries
-  },
+  light blue/.style={fill=uetnavysoft!14!uetaccentbg},
+  light gray/.style={fill=uetmuted!11!uetpanel, draw=uetmuted},
+  light teal/.style={fill=teal!14!uetpanel},
+  group/.style={box, minimum width=1.70cm, minimum height=1.16cm},
+  unit/.style={box, minimum height=0.74cm, font=\fontsize{6.4pt}{7.5pt}\selectfont\bfseries},
   sum/.style={
-    circle, draw=uetnavy, line width=0.86pt, fill=white,
-    minimum size=0.38cm, inner sep=0pt, font=\fontsize{8.2pt}{8.2pt}\selectfont\bfseries, text=uetnavy
+    circle, draw=uetnavysoft, line width=0.82pt, fill=white,
+    minimum size=0.32cm, inner sep=0pt, text=uetnavydeep,
+    font=\fontsize{7.8pt}{7.8pt}\selectfont\bfseries
   },
-  note/.style={font=\fontsize{6.6pt}{7.8pt}\selectfont, text=uetnavysoft},
-  imgbox/.style={draw=uetrule, line width=0.55pt, inner sep=0pt, outer sep=0pt}
+  photo/.style={draw=uetrule, line width=0.55pt, inner sep=0pt, outer sep=0pt},
+  heading/.style={text=uetnavydeep, font=\fontsize{7.8pt}{9.0pt}\selectfont\bfseries, inner sep=1pt},
+  caption/.style={text=uetink, font=\fontsize{7.3pt}{8.5pt}\selectfont\itshape, inner sep=1pt},
+  note/.style={text=uetnavysoft, font=\fontsize{6.4pt}{7.5pt}\selectfont, inner sep=1pt}
 ]
-  \node[imgbox] (i0) at (0.56, 0.85)
-    {\includegraphics[height=1.16cm,keepaspectratio]{assets/coarse-i0.png}};
-  \node[note, font=\fontsize{6.6pt}{7.8pt}\selectfont\bfseries] at (0.56, 0.06) {Coarse $I_0$};
-  \node[box, minimum width=0.88cm, minimum height=0.86cm] (conv) at (1.69, 0.85)
-    {Conv\\$3{\times}3$};
+  \node[photo] (input) at (0.87, 1.12) {\includegraphics[height=1.56cm]{assets/coarse-i0.png}};
+  \node[caption] at (0.87, 0.09) {$I_0$ (Coarse RGB)};
+  \node[box, minimum width=1.10cm, minimum height=0.84cm] (conv) at (2.78, 1.12)
+    {Conv\\[2pt]$3{\times}3$};
 
-  \node[refinement] (g1) at (3.05, 0.85)
-    {Group 1\\[1pt]{\normalfont\fontsize{5.8pt}{7.3pt}\selectfont 2$\times$ U-Block}\\
-     {\normalfont\fontsize{5.8pt}{7.3pt}\selectfont Conv + residual}};
-  \node[refinement] (g2) at (4.91, 0.85)
-    {Group 2\\[1pt]{\normalfont\fontsize{5.8pt}{7.3pt}\selectfont 2$\times$ U-Block}\\
-     {\normalfont\fontsize{5.8pt}{7.3pt}\selectfont Conv + residual}};
-  \node[refinement] (g3) at (6.77, 0.85)
-    {Group 3\\[1pt]{\normalfont\fontsize{5.8pt}{7.3pt}\selectfont 2$\times$ U-Block}\\
-     {\normalfont\fontsize{5.8pt}{7.3pt}\selectfont Conv + residual}};
+  \node[group, fill=uetaccentbg] (g1) at (4.51, 1.12)
+    {Group 1\\[1.6pt]{\mdseries FEM}\\[1.6pt]{\mdseries 2$\times$ U-Block}};
+  \node[group, light blue] (g2) at (6.64, 1.12)
+    {Group 2\\[1.6pt]{\mdseries FEM}\\[1.6pt]{\mdseries 2$\times$ U-Block}};
+  \node[group, fill=uetnavysoft!24!uetaccentbg] (g3) at (8.77, 1.12)
+    {Group 3\\[1.6pt]{\mdseries FEM}\\[1.6pt]{\mdseries 2$\times$ U-Block}};
+  \node[box, light teal, minimum width=2.08cm, minimum height=1.16cm]
+    (fusion) at (11.00, 1.12)
+    {Fusion\\[1pt]{\mdseries\fontsize{6.7pt}{7.7pt}\selectfont Channel Attention}\\
+     {\mdseries\fontsize{6.7pt}{7.7pt}\selectfont $+$ Conv $3{\times}3$}};
+  \node[photo] (output) at (13.24, 1.12)
+    {\includegraphics[height=1.56cm]{assets/overview-restored-output.png}};
+  \node[caption] at (13.24, 0.09) {$Q$ (RGB estimate)};
 
-  \node[box, fill=uetaccentbg, minimum width=1.98cm, minimum height=1.36cm] (fusion) at (8.89, 0.85)
-    {Attention fusion\\[1pt]
-     {\normalfont\fontsize{6.0pt}{7.2pt}\selectfont Concat $\to$ CA $\to w_i$}\\
-     {\normalfont\fontsize{6.0pt}{7.2pt}\selectfont $\sum_{i=1}^{3} w_i \odot F_i$}\\
-     {\normalfont\fontsize{6.0pt}{7.2pt}\selectfont RGB reconstruction}};
-  \node[box, draw=uetnavysoft, fill=uetaccentbg, minimum width=1.36cm, minimum height=0.86cm]
-    (detail) at (11.08, 0.85) {Detail\\Adapter*};
-  \node[sum] (rgb-sum) at (12.24, 0.85) {$+$};
-  \node[imgbox] (out) at (13.55, 0.85)
-    {\includegraphics[height=1.16cm,keepaspectratio]{assets/overview-restored-output.png}};
-  \node[note, font=\fontsize{6.6pt}{7.8pt}\selectfont\bfseries] at (13.55, 0.06) {Output $Y$};
-
-  \draw[flow] (i0.east) -- (conv.west);
+  \draw[flow] (input.east) -- (conv.west);
   \draw[flow] (conv.east) -- (g1.west);
-  \draw[flow] (fusion.east) -- (detail.west);
-  \draw[flow] (detail.east) -- (rgb-sum.west);
-  \draw[flow] (rgb-sum.east) -- (out.west);
+  \draw[flow] (g1.east) -- (g2.west);
+  \draw[flow] (g2.east) -- (g3.west);
+  \draw[flow] (g3.east) -- node[note, above=2pt] {$z_3$} (fusion.west);
+  \draw[flow] (fusion.east) -- (output.west);
 
-  % Each feature F_i is taken after FEM, including the inputs to groups 2 and 3.
-  \node[fem] (f1) at (3.05, 1.83) {FEM};
-  \node[fem] (f2) at (4.91, 1.83) {FEM};
-  \node[fem] (f3) at (6.77, 1.83) {FEM};
-  \draw[flow] (g1.north) -- (f1.south);
-  \draw[flow] (g2.north) -- (f2.south);
-  \draw[flow] (g3.north) -- (f3.south);
-  \draw[flow] (f1.east) -- (3.98, 1.83) |- (g2.west);
-  \draw[flow] (f2.east) -- (5.84, 1.83) |- (g3.west);
+  % Fusion receives features from all three groups.
+  \draw[branch] (g1.north) -- (4.51, 2.24) -| ([xshift=9pt]fusion.north);
+  \draw[branch] (g2.north) -- (6.64, 1.94) -| ([xshift=-9pt]fusion.north);
+  \node[note, anchor=south west] at (4.53, 2.24) {$z_1$};
+  \node[note, anchor=south west] at (6.66, 1.94) {$z_2$};
 
-  \draw[branch] (f1.north) -- (3.05, 2.82) -| ([xshift=14pt]fusion.north);
-  \draw[branch] (f2.north) -- (4.91, 2.53) -| (fusion.north);
-  \draw[branch] (f3.north) -- (6.77, 2.24) -| ([xshift=-14pt]fusion.north);
-  \node[note, anchor=west, inner sep=1pt] at (3.10, 2.11) {$F_1$};
-  \node[note, anchor=west, inner sep=1pt] at (4.96, 2.11) {$F_2$};
-  \node[note, anchor=west, inner sep=1pt] at (6.82, 2.11) {$F_3$};
-  \node[note] at (4.91, -0.07) {FEM routing and fusion follow WDMamba};
+  \path[panel, fill=uetaccentbg!40, draw=uetnavysoft!45] (0.26, -2.42) rectangle (5.55, -0.44);
+  \path[panel, fill=uetpanel!55, draw=uetmuted!45] (5.78, -2.42) rectangle (10.32, -0.44);
+  \path[panel, fill=teal!4!uetpanel, draw=uetnavysoft!45] (10.55, -2.42) rectangle (14.02, -0.44);
 
-  % The DetailAdapter predicts an RGB residual; add the estimate Q once.
-  \coordinate (qtap) at (10.16, 0.85);
-  \fill[uetnavysoft] (qtap) circle (1.20pt);
-  \node[note, above=2pt] at (qtap) {$Q$};
-  \draw[branch] (qtap) -- (10.16, 0.18) -- (12.24, 0.18) -- (rgb-sum.south);
-  \node[note] at (11.13, -0.07) {$Y = Q + \mathrm{DetailAdapter}(Q)$};
+  \draw[leader] (g1.south west) -- (0.44, -0.44) (g1.south east) -- (5.45, -0.44);
+  \draw[leader] (g2.south west) -- (5.88, -0.44) (g2.south east) -- (10.22, -0.44);
+  \draw[leader] (fusion.south west) -- (10.66, -0.44) (fusion.south east) -- (12.45, -0.44);
 
-  % Adapter internals. The paper specifies one adapter per group and the residual
-  % branch, with the precise insertion point inside a group left unspecified.
-  \fill[uetaccentbg!50] (1.89, -2.58) rectangle (12.28, -0.43);
-  \draw[uetnavysoft!70, line width=0.78pt] (1.89, -2.58) rectangle (12.28, -0.43);
-  \node[font=\fontsize{7.8pt}{9.2pt}\selectfont\bfseries, text=uetnavy] at (7.08, -0.72)
-    {FeatureAdapter (One per Refinement Group)};
+  \node[heading] at (2.905, -0.72) {Group (FEM)};
+  \node[unit, light blue, minimum width=1.31cm, minimum height=1.02cm]
+    (feature) at (1.40, -1.42)
+    {Feature\\[0.8pt]Adapter\\[0.8pt]{\mdseries\fontsize{5.8pt}{6.8pt}\selectfont $16\to32\to16$}\\
+     {\mdseries\fontsize{5.8pt}{6.8pt}\selectfont DWConv $5{\times}5$}};
+  \node[unit, light teal, minimum width=1.33cm] (fem) at (2.89, -1.42)
+    {FEM\\[-0.5pt]{\mdseries\fontsize{5.8pt}{6.8pt}\selectfont Spatial +}\\
+     {\mdseries\fontsize{5.8pt}{6.8pt}\selectfont frequency}};
+  \node[unit, minimum width=0.78cm] (group-conv) at (4.12, -1.42)
+    {Conv\\$3{\times}3$};
+  \node[sum] (group-sum) at (4.87, -1.42) {$+$};
+  \coordinate (group-tap) at (0.53, -1.42);
 
-  \node[note] (z-in) at (3.13, -1.65) {$z$};
-  \coordinate (ztap) at (3.52, -1.65);
-  \node[box, minimum width=1.30cm, minimum height=0.76cm] (pw1) at (4.61, -1.65)
-    {Conv $1{\times}1$\\{\normalfont $16\to32$}};
-  \node[box, minimum width=1.50cm, minimum height=0.76cm] (dw) at (6.50, -1.65)
-    {DWConv $5{\times}5$};
-  \node[box, minimum width=1.30cm, minimum height=0.76cm] (pw2) at (8.40, -1.65)
-    {Conv $1{\times}1$*\\{\normalfont $32\to16$}};
-  \node[sum] (feature-sum) at (9.77, -1.65) {$+$};
-  \node[note] (z-out) at (10.85, -1.65) {$\mathcal{F}(z)$};
+  \draw[flow] (0.38, -1.42) -- (feature.west);
+  \draw[flow] (feature.east) -- (fem.west);
+  \draw[flow] (fem.east) -- (group-conv.west);
+  \draw[flow] (group-conv.east) -- (group-sum.west);
+  \draw[flow] (group-sum.east) -- (5.38, -1.42);
+  \draw[branch] (group-tap) |- (4.87, -2.12) -- (group-sum.south);
+  \fill[uetnavysoft] (group-tap) circle (0.92pt);
 
-  \draw[flow] (z-in.east) -- (pw1.west);
-  \fill[uetnavysoft] (ztap) circle (1.15pt);
-  \draw[flow] (pw1.east) -- (dw.west);
-  \draw[flow] (dw.east) -- (pw2.west);
-  \draw[flow] (pw2.east) -- (feature-sum.west);
-  \draw[flow] (feature-sum.east) -- (z-out.west);
-  \draw[branch] (ztap) -- (3.52, -1.07) -- (9.77, -1.07) -- (feature-sum.north);
-  \node[note] at (5.15, -2.29) {$\mathcal{F}(z) = z + \mathcal{A}(z)$ with nonlinear $\mathcal{A}$};
-  \node[note] at (9.55, -2.29) {* Final convolution initialized to zero};
+  \node[heading] at (8.05, -0.72) {U-Block};
+  \node[unit, light gray, minimum width=0.85cm] (down) at (6.63, -1.42) {Down};
+  \node[unit, light blue, minimum width=1.34cm] (mamba) at (8.05, -1.42) {Mamba\\Block};
+  \node[unit, light teal, minimum width=0.85cm] (up) at (9.47, -1.42) {Up};
+  \coordinate (u-tap) at (6.04, -1.42);
+  \coordinate (u-join) at (10.02, -1.42);
+
+  \draw[flow] (5.90, -1.42) -- (down.west);
+  \draw[flow] (down.east) -- (mamba.west);
+  \draw[flow] (mamba.east) -- (up.west);
+  \draw[flow] (up.east) -- (10.19, -1.42);
+  \draw[branch] (u-tap) |- (10.02, -2.00) -- (u-join);
+  \fill[uetnavysoft] (u-tap) circle (0.92pt);
+  \node[note] at (8.05, -2.19) {Skip connection};
+
+  \node[heading] at (12.285, -0.72) {Fusion};
+  \node[unit, light blue, minimum width=1.26cm]
+    (attention) at (11.61, -1.42) {Channel\\Attention};
+  \node[unit, minimum width=0.88cm]
+    (fusion-conv) at (13.10, -1.42) {Conv\\$3{\times}3$};
+  \draw[flow] (10.70, -1.42) -- (attention.west);
+  \draw[flow] (attention.east) -- (fusion-conv.west);
+  \draw[flow] (fusion-conv.east) -- (13.86, -1.42);
 \end{tikzpicture}
+\endgroup
