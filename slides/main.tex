@@ -91,6 +91,11 @@
 \newcommand{\uetmidrule}{\arrayrulecolor{uetrule}\midrule}
 \newcommand{\uetbottomrule}{\arrayrulecolor{uetnavy}\bottomrule\arrayrulecolor{uetrule}}
 
+% Clean image frame helper for subtle edge definition on white canvas
+\newcommand{\framedimg}[2][]{%
+  \fcolorbox{uetrule}{white}{\includegraphics[#1]{#2}}%
+}
+
 \hypersetup{
   pdftitle={LIGHT WAVE DEHAZE — Final Presentation},
   pdfauthor={Lương Duy Quân, Lê Minh Sơn, Nguyễn Khánh Việt},
@@ -118,7 +123,134 @@
 \end{frame}
 
 % =============================================================================
-% Slide 2: Motivation — Frequency-Swap Observation (Paper Section 3.2)
+% Slides 2-8: Introduction (Problem Statement, Existing Approaches, Observation)
+% =============================================================================
+\section{Problem Statement}
+\begin{frame}{Problem Statement}
+  \vspace{-0.14cm}
+  \[
+    I(x) = J(x)\,t(x) + A\bigl[1 - t(x)\bigr]
+  \]
+  \vspace{-0.10cm}
+  \setlength{\fboxsep}{0pt}%
+  \setlength{\fboxrule}{0.5pt}%
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \framedimg[height=2.80cm,trim=7bp 0 0 0,clip]{assets/hazy.png}\\[5pt]
+      {\fontsize{9pt}{11pt}\selectfont\uetmedium\color{uetnavy}Hazy image $I$}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \framedimg[height=2.80cm]{assets/clean.png}\\[5pt]
+      {\fontsize{9pt}{11pt}\selectfont\uetmedium\color{uetnavy}Clean image $J$}
+    \end{column}
+  \end{columns}
+  \vspace{0.34cm}
+  \begin{itemize}
+    \item Recover a clean image from a single hazy observation.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Why Dehazing Is Needed}
+  \vspace{0.08cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.38\textwidth}
+      \leadin{Haze obscures distant objects}\par
+      \vspace{0.24cm}
+      \includegraphics[width=\linewidth,height=3.70cm,keepaspectratio]{assets/haze-obscures-objects.png}
+    \end{column}
+    \begin{column}{0.59\textwidth}
+      \leadin{Preprocessing for detection and tracking}\par
+      \vspace{0.24cm}
+      \includegraphics[width=\linewidth,height=3.70cm,keepaspectratio]{assets/dehazing-detection-tracking.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\section{Existing Approaches}
+\begin{frame}{Existing Dehazing Approaches}
+  \vspace{0.10cm}
+  {\fontsize{8.7pt}{11.8pt}\selectfont\color{uetink}
+  \setlength{\tabcolsep}{5pt}
+  \renewcommand{\arraystretch}{1.44}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.25cm} >{\hsize=1.05\hsize\raggedright\arraybackslash}X >{\hsize=0.95\hsize\raggedright\arraybackslash}X}
+    \uettoprule
+    \rowcolor{uetpanel}
+    \key{Approach} & \key{Core idea} & \key{Key consideration}\\
+    \uetmidrule
+    \textbf{Physical Prior} & Restore images using assumptions about haze and the scene & Depend on how well the assumptions match the scene\\
+    \textbf{CNN} & Learn features through convolution & Ability to capture wider context\\
+    \textbf{Transformer} & Model relationships across image regions & Computational and memory costs\\
+    \textbf{Diffusion} & Restore images through denoising & Latency with multiple inference steps\\
+    \uetbottomrule
+  \end{tabularx}}\par
+  \vspace{0.28cm}
+  {\fontsize{8.5pt}{11pt}\selectfont\color{uetmuted}Trade-offs depend on the architecture and its optimization.}
+\end{frame}
+
+\begin{frame}{UDPNet}
+  \centering
+  \includegraphics[width=\textwidth,height=5.95cm,keepaspectratio]{assets/udpnet-paper-en-v10.png}
+\end{frame}
+
+\begin{frame}{MB-TaylorFormer V2}
+  \centering
+  \includegraphics[width=\textwidth,height=5.95cm,keepaspectratio]{assets/mb-taylorformer-v2-overview-v8.png}
+\end{frame}
+
+\section{Problem Statement}
+\begin{frame}{Combining Strengths}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.74\textwidth}
+      \begin{tikzpicture}
+        \node[anchor=west, text width=10.1cm, align=left, inner sep=0pt,
+          text=uetnavy, font=\fontsize{15.5pt}{23pt}\selectfont\firamedium] (q) at (0.42,0) {%
+          How can we use the strengths\\
+          of each method at different stages\\
+          of image processing?%
+        };
+        \draw[uetnavy, line width=2.2pt]
+          ([xshift=-0.42cm, yshift=-0.10cm]q.north west) --
+          ([xshift=-0.42cm, yshift=0.10cm]q.south west);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.24\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[circle, fill=uetpanel, draw=uetrule, line width=0.6pt,
+          minimum size=3.15cm, inner sep=0pt] (disc) at (0,0) {};
+        \node[text=uetnavy, font=\fontsize{72pt}{72pt}\selectfont\firalight]
+          at ([yshift=-0.02cm]disc.center) {?};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\section{Motivation \& Key Insight}
+\begin{frame}{Frequency-Domain Observation}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.65\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=5.05cm,keepaspectratio]{assets/dwt-frequency-observation.png}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \raggedright
+      {\fontsize{9pt}{12.5pt}\selectfont\color{uetink}
+      \key{Low-frequency component (LL)}\\[2pt]
+      Global appearance and scene structure.
+      \vspace{0.34cm}\par
+      \key{High-frequency components}\\[2pt]
+      Edges and local details in LH, HL, and HH.
+      \vspace{0.34cm}\par
+      \key{Key idea}\\[2pt]
+      Match each method's strengths to its restoration stage.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+% Slide 9: Motivation — Frequency-Swap Observation (Paper Section 3.2)
 % =============================================================================
 \section{Motivation}
 \begin{frame}{Frequency-Swap Observation}

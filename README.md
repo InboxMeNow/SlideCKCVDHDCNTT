@@ -7,7 +7,7 @@ Editable 26-slide English Beamer deck continuing directly from the midterm prese
 - `slides/beamerthemeUET.sty` — Shared VNU-UET Monochrome Academic theme (unmodified)
 - `slides/figures/` — Editable vector diagrams and charts
 - `slides/assets/` — Logos, real hazy/restored & subband thumbnails, English Frequency-Swap & LFRN figures, and SOTS-ITS PSNR/SSIM/MSE training curves
-- `output/pdf/lightwavedehaze-final-uet-en.pdf` — Final compiled PDF (26 pages)
+- `output/pdf/lightwavedehaze-final-uet-en-with-intro.pdf` — Final presentation PDF with intro slides (33 pages)
 - `output/source/lightwavedehaze-final-uet-en-latex.zip` — Self-contained Overleaf bundle (set compiler to **XeLaTeX**)
 
 ## Build Locally
